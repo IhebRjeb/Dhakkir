@@ -1,30 +1,49 @@
-# Dhakkir / ذكِّر
+# <img src="./public/favicon.svg" width="32" alt=""> Dhakkir / ذكِّر
 
 **A living audiovisual archive of social movements in Tunisia, starting with Tunis.**
 The aim is to let people explore recordings, connect different viewpoints and
 contribute what they remember without erasing earlier accounts.
 
-**Status — 30 December 2026:** first playable web study. Run `npm ci` and
-`npm run dev` with Node 22.12+ or 24. `npm run build` checks TypeScript and
-builds the static site. No server-side services or credentials are needed.
+## Prototype 0.2 · The Memory Thread
+
+**This is a study of how to navigate an archive, not a collection of historical
+footage.** The [42 motion studies](./public/demo/) are silent, six-second camera
+moves over synthetic illustrations. Dates and viewpoints are staging labels.
+The prototype accepts no contributions and publishes no research PDFs.
+
+**Try one journey:** choose **Tunis · 14.01.2011** to reach fragment 23.
+Select **Visionner**, close the player, then move to fragment 24. Open **Index**
+to see where both sit in the collection. They are neighbors in the demo, not
+verified recordings of the same moment.
 
 Choose a chapter, click a still or open **Index**. Drag to orbit, scroll to
 zoom, use left/right arrows to move between fragments, and select **Visionner**
-to play. Return with Escape. Switch between French and Arabic in the header.
+to play. The closest visible date marker shows its chapter and fragment count.
+Escape closes the player, then returns to the previous camera view or index
+row. The reset control restores the starting view. Switch between French and
+Arabic in the header; reduced motion follows your system preference.
 
-The [42 local motion studies](./public/demo/) are original, silent six-second
-camera moves over synthetic illustrations. Dates and viewpoints are staging
-labels, not historical claims. No footage from [Zeineb Ghorbel's research
-materials](./Dhakkir_Materials/) is published by the app. Constellation, mosaic,
-contributions, review and the installation integration remain planned.
+## Run locally
+
+Use Node 22.12+ or 24 and npm. No accounts, environment variables or external
+services are needed.
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm run build` checks TypeScript and builds the static site in `dist/`.
+Run `npm run preview` after building to check that output locally.
+For Vercel, use the Vite preset and repository root.
 
 **[Visual direction: The Memory Thread](./VISUAL_DIRECTION.md)** — atlas study,
 camera storyboard, interaction controls and first prototype review criteria.
 
 ## What the research changes
 
-The research links below and above point to local PDFs in `Dhakkir_Materials/`.
-These documents are not distributed with the repository.
+The following references are to Zeineb Ghorbel's research. The PDFs are
+held locally, not distributed with the repository.
 
 Dhakkir already has a physical form. The Marseille installation projected a
 mosaic of recordings onto gauze, combining transformed objects, hands holding
@@ -33,11 +52,11 @@ the visitor move **between** its images.
 
 | Primary material | Implication for the prototype |
 | --- | --- |
-| [Master's research, 2024](./Dhakkir_Materials/%28FR%29M%C3%A9moire_Artec_Zeineb_Ghorbel_2024.pdf) | Treat everyday recordings and the gestures of archiving them as subjects of inquiry. |
-| [Artistic dossier, pp. 6–7](./Dhakkir_Materials/Dhakkir_dossier_artistique_Zeineb_Ghorbel.pdf#page=6) | *Spectralité*: images disappear and return. *Foisonnement*: many simultaneous viewpoints create meaning together. Preserve both fragility and abundance. |
-| [Portfolio, pp. 3–7](./Dhakkir_Materials/Portefolio_FR_2026_Zeineb_Ghorbel.pdf#page=3) | Use the projected mosaic and gestures of filming as visual anchors, not a generic star field. |
-| [Laboratory brief, pp. 1–4](./Dhakkir_Materials/DHAKKIR%20_%20ذكِّر_Laboratoire.pdf) | Make the work of identifying, linking and contextualizing material visible, including gaps, disagreements and ethical limits. |
-| [Thesis proposal, pp. 5 and 15–16](./Dhakkir_Materials/Projet%20de%20th%C3%A8se_Zeineb%20Ghorbel_.pdf#page=5) | Treat review, anonymity and collective governance as design questions to test in workshops. |
+| *Mémoire partagée*, master's research, 2024 | Treat everyday recordings and the gestures of archiving them as subjects of inquiry. |
+| Artistic dossier, pp. 6–7 | *Spectralité*: images disappear and return. *Foisonnement*: many simultaneous viewpoints create meaning together. Preserve both fragility and abundance. |
+| Portfolio, pp. 3–7 | Use the projected mosaic and gestures of filming as visual anchors, not a generic star field. |
+| Laboratory brief, pp. 1–4 | Show how people identify, link and contextualize documents, including gaps and disagreements. |
+| *Archiver les luttes*, thesis proposal, pp. 5 and 15–16 | Treat review, anonymity and collective governance as design questions to test in workshops. |
 
 The installation's three sequences were **Redeyef and the mining basin in
 2008**, **the 2010–11 mobilizations**, and **14 January 2011**. These are
@@ -45,7 +64,7 @@ curatorial lenses, not mutually exclusive dates. The last is a close-up within
 the second. A recording can appear in both without being counted twice.
 Keep Tunis as the first detailed focus without presenting it as all of Tunisia.
 
-## One archive, two experiences
+## Long-term goal: one archive, two experiences
 
 - **Web:** orbit the collection, follow a thread, play a recording, compare
   perspectives and suggest context at a particular timecode. Offer an equivalent
@@ -59,36 +78,39 @@ Keep Tunis as the first detailed focus without presenting it as all of Tunisia.
   TouchDesigner rather than coupling the exhibition to a running website.
   TouchDesigner is proprietary; the web experience should work without it.
 
-## Prototype architecture (proposed)
+## How the prototype works
 
-Start with Vite, React, TypeScript, React Three Fiber/Three.js and local JSON.
-No accounts, uploads, remote storage or backend are needed for the first demo.
+- [Chapter fixtures](./src/chapters.json) define three ordered ranges: 8 + 14
+  + 20. Each zero-based asset number pairs a JPEG with an MP4; the interface
+  counts from 01. The ranges are editorial, not a measure of elapsed time.
+- [The scene](./src/Thread.tsx) uses React Three Fiber and Three.js. Position
+  comes from list order, not geographic information or verified event links.
+- [The interface](./src/main.tsx) shares selection between the helix, index
+  and native video player. [Styles](./src/style.css) handle responsive layout.
+  Playheads are kept in memory, not saved across reloads.
 
-| Component | Responsibility |
-| --- | --- |
-| Archive catalog | Recordings, multilingual titles, media references, provenance, access, dates with precision, places, events, themes and typed links. Keep unknown values explicit. |
-| Layout engine | Derive positions from metadata, not random placement. Keep IDs stable across chronology, constellation and mosaic. Export positions with layout version and units. |
-| Scene and camera | Render poster frames, labels and connections; handle orbit, travel, focus and return. |
-| Reader and index | Play only the selected clip, expose source and context, support captions, search and non-3D navigation. |
-| Contributions | Store local demo suggestions and decisions in IndexedDB, separate from immutable fixtures. No public submission in the prototype. |
+## Roadmap · one test per release
 
-**Example walkthrough (fictional):** at 00:48 a visitor recognizes a landmark.
+| Milestone | Work | Ready when… |
+| --- | --- | --- |
+| **0.1 · Baseline** | Helix, chapter navigation, index, silent playback, French and Arabic | Reach all 42 studies from the index and play a chosen fragment. |
+| **0.2 · Ready for review** | Anchored dates, folded thread, neighboring frames and restored navigation. [Design and review checklist](./VISUAL_DIRECTION.md#next-review) | A visitor can find 14 January, inspect two fragments and retrace the journey in either language without dragging. |
+| **0.3 · Compare** | Give records stable IDs independent of order. Stage one explicitly linked street/window/rooftop set. | A visitor can tell why the three are linked, switch perspectives and resume the first clip. Reordering the catalog preserves links and unique counts. |
+| **0.4 · Contribute locally** | Timecoded suggestions, simulated review and revision history separate from fixtures | Pending and rejected edits leave the record intact. Accepted edits and history survive reload. |
+| **Installation trial** | Export a versioned snapshot with IDs, coordinates, units and reviewed links. Test gestures and projection. | A participant can find the same record on both surfaces without being recorded. |
+| **Community pilot** | Agree on rights, review roles, storage and preservation before publishing real material. | Partners can demonstrate a correction, a withdrawal and a restore. |
+
+Defer a full constellation, mosaic and backend until the comparison exercise
+shows which relationships need a different view. In the meantime, use the same
+42 fixtures so changes to navigation can be judged independently of content.
+
+**Future review example (fictional):** at 00:04 a visitor recognizes a landmark.
 They suggest a place and explain why. The suggestion is pending; published
 metadata stays unchanged. A simulated reviewer accepts it. The fragment moves
 in the place-based view, with its former position briefly marked. History shows
 the original value, suggestion, decision and reason. A rejected suggestion
 does not move the fragment. A translation adds context without moving it.
 Conflicting recollections can coexist without becoming verified facts.
-
-## Delivery plan
-
-| Stage | Deliverable | Ready when… |
-| --- | --- | --- |
-| 1. Visual study | 42 labeled fixtures (target range 30–50), cleared or synthetic posters and playable sample clips, one chronological sculpture | A visitor can see the whole collection, follow one sequence, select and play a clip, then return without losing their place. |
-| 2. Archive exploration | Related views, constellation and mosaic transitions, Arabic/French interface, keyboard list and reduced motion | The same recording stays selected across views and can be reached without dragging. |
-| 3. Participation | Timecoded suggestions, simulated review, history and export | A visitor can demonstrate pending, accepted and rejected changes, reload local history and explain why a fragment moved. |
-| 4. Installation study | Import the same snapshot, test gestures, sound, projection and phone handoff | A workshop participant can find the same fragment in both experiences and contribute without being recorded. |
-| 5. Community platform | Choose archival software, storage, review roles and preservation workflow | Partners agree on publication, protection, correction and withdrawal procedures; test a restore before ingesting real material. |
 
 ## Decisions before real footage
 

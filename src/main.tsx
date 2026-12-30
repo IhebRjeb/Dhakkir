@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowLeft, ArrowRight, ArrowUpRight, CircleHelp, Grab, List, Minus, Mouse, MoveHorizontal, Orbit, Play, Plus, Scan, X } from 'lucide-react'
 import Thread, {records} from './Thread'
@@ -24,22 +24,56 @@ function App() {
   const times = useRef(new Map<number,number>())
   const [rotation,rotate] = useState(0)
   const [tilt,setTilt] = useState(0)
-  const [zoom,setZoom] = useState(1)
+  const [overviewZoom,setOverviewZoom] = useState(1)
+  const [detailZoom,setDetailZoom] = useState(1)
+  const origin = useRef<HTMLButtonElement|null>(null)
+  const fromIndex = useRef(false)
+  const catalog = useRef<HTMLElement>(null)
+  const indexButton = useRef<HTMLButtonElement>(null)
+  const play = useRef<HTMLButtonElement>(null)
+  const scene = useRef<HTMLElement>(null)
+  const restore = useRef<HTMLElement|null>(null)
   const [reduced,setReduced] = useState(motion.matches)
   const drag = useRef<{x:number,y:number,rotation:number,tilt:number}|null>(null)
   const record = selected === null ? null : records[selected]
+  const inspecting = selected !== null && !index
   const preview = hovered === null ? null : records[hovered]
   const view = (i:number) => [
     text('Depuis la rue','من الشارع'),text('À la fenêtre','من النافذة'),text('Sur le toit','من السطح')
   ][i % 3]
-  function select(i:number|null) {
+  function select(i:number, button?:HTMLButtonElement) {
+    if(index || selected===null) {
+      origin.current = button ?? null
+      fromIndex.current = index
+    }
     setIndex(false)
     setSelected(i)
     hover(null)
-    setZoom(1)
+    setDetailZoom(1)
   }
+  function back() {
+    if(index) {
+      setIndex(false)
+      restore.current = indexButton.current
+    } else if(selected!==null) {
+      setSelected(null)
+      setIndex(fromIndex.current)
+      restore.current = origin.current ?? scene.current
+      hover(null)
+    }
+  }
+  useLayoutEffect(()=>{
+    const target = restore.current
+    if(target) target.focus({preventScroll:true})
+    else if(inspecting) play.current?.focus({preventScroll:true})
+    restore.current = null
+  },[index,inspecting])
   function reset() {
-    select(null)
+    setIndex(false)
+    setSelected(null)
+    hover(null)
+    setOverviewZoom(1)
+    if(catalog.current) catalog.current.scrollTop = 0
     rotate(0)
     setTilt(0)
   }
@@ -47,6 +81,7 @@ function App() {
     if(selected !== null && records[selected+delta]) select(selected+delta)
   }
   function scale(delta:number) {
+    const setZoom = record ? setDetailZoom : setOverviewZoom
     setZoom(z => Math.max(.7,Math.min(record ? 1.45 : 2,z+delta)))
   }
   useEffect(() => {
@@ -64,7 +99,7 @@ function App() {
   useEffect(() => {
     function keyboard(e:KeyboardEvent) {
       if(mode) return
-      if(e.key === 'Escape') index ? setIndex(false) : select(null)
+      if(e.key === 'Escape') back()
       if(index) return
       if(e.key === 'ArrowLeft') step(-1)
       if(e.key === 'ArrowRight') step(1)
@@ -89,15 +124,15 @@ function App() {
         Dhakkir <i/> <b lang="ar">ذكِّر</b>
       </button>
       <nav>
-        <button className={!index?'active':''} onClick={reset}><Orbit/>{text('Fil','الخيط')}</button>
-        <button className={index?'active':''} onClick={()=>{setIndex(!index);hover(null)}}><List/>{text('Index','الفهرس')}</button>
+        <button className={!index?'active':''} onClick={()=>{setIndex(false);setSelected(null);hover(null)}}><Orbit/>{text('Fil','الخيط')}</button>
+        <button ref={indexButton} className={index?'active':''} onClick={()=>{setIndex(!index);hover(null)}}><List/>{text('Index','الفهرس')}</button>
       </nav>
       <div className="tools">
         <button onClick={()=>setAr(!ar)}>{ar?'FR':'العربية'}</button>
         <button aria-label={help} onClick={()=>setMode('help')}><CircleHelp/></button>
       </div>
     </header>
-    <section className={`scene ${record?'along':''}`} hidden={index} dir="ltr"
+    <section className={`scene ${record?'along':''}`} hidden={index} dir="ltr" ref={scene} tabIndex={-1} aria-label={overview}
       style={{cursor:preview?'pointer':'grab'}}
       onWheel={e=>scale(-Math.sign(e.deltaY)*.08)}
       onPointerDown={e=>{if(e.button===0) drag.current={x:e.clientX,y:e.clientY,rotation,tilt}}}
@@ -112,40 +147,42 @@ function App() {
         if(record && d && Math.abs(e.clientX-d.x)>45) step(e.clientX<d.x?1:-1)
         drag.current=null
       }} onPointerLeave={()=>{drag.current=null;hover(null)}}>
-      <Thread {...{selected,zoom,rotation,tilt,select,hover,reduced}}/>
+      <Thread {...{selected,rotation,tilt,select,hover,reduced}} lang={lang} zoom={record ? detailZoom : overviewZoom}/>
     </section>
-    {index ? <section className="catalog">
+    <section className="catalog" hidden={!index} ref={catalog}>
       <h1>{text('Index des fragments','فهرس المقاطع')} <small>42</small></h1>
-      {records.map(({id,chapter,poster})=><button key={id} onClick={()=>select(id)}>
+      {records.map(({id,chapter,poster})=><button key={id} onClick={e=>select(id,e.currentTarget)}>
         <small>{num(id+1)}</small><img src={poster} alt=""/><bdi>{chapter.date}</bdi>
         <span>{chapter[lang]}</span><span>{view(id)}</span><ArrowUpRight/>
       </button>)}
-    </section> : <>
-      {!record ? <aside>
+    </section>
+      <aside hidden={index || !!record}>
         <small className="eyebrow">{text('Archive audiovisuelle','أرشيف سمعي بصري')}</small>
         <h1>{text('Tunisie','تونس')}<br/><bdi>2008–2011</bdi></h1>
         <p>{text('42 fragments · 3 chapitres','٤٢ مقطعًا · ٣ فصول')}</p>
         <div className="chapters">
-          {chapters.map((c,i)=><button key={c.start} onClick={()=>select(c.start)}>
+          {chapters.map((c,i)=><button key={c.start} onClick={e=>select(c.start,e.currentTarget)}>
             <small>{num(i+1)}</small>
             <span>{c[lang]}<bdi>{c.date}</bdi></span>
-            <ArrowUpRight/>
+            <small className="count">{num(c.count)}</small><ArrowUpRight/>
           </button>)}
         </div>
-      </aside> : <section className="focus">
-        <button className="back" onClick={()=>select(null)}><ArrowLeft/>{overview}</button>
+      </aside>
+    {!index && <>
+      {record && <section className="focus">
+        <button className="back" onClick={back}><ArrowLeft/>{fromIndex.current ? text('Index','الفهرس') : overview}</button>
         <div aria-live="polite"><small className="eyebrow">{record.chapter[lang]} · <bdi>{record.chapter.date}</bdi></small>
           <h1>{view(record.id)}</h1></div>
         <div className="transport" dir="ltr">
           <button aria-label={text('Précédent','السابق')} disabled={!record.id} onClick={()=>step(-1)}><ArrowLeft/></button>
-          <button className="play" onClick={()=>setMode('video')}><Play fill="currentColor"/>{text('Visionner','مشاهدة')} · {num(record.id+1)}/42</button>
+          <button className="play" ref={play} onClick={()=>setMode('video')}><Play fill="currentColor"/>{text('Visionner','مشاهدة')} · {num(record.id+1)}/42</button>
           <button aria-label={text('Suivant','التالي')} disabled={record.id===41} onClick={()=>step(1)}><ArrowRight/></button>
         </div>
       </section>}
       <div className="zoom">
         <button aria-label={text('Agrandir','تقريب')} onClick={()=>scale(.15)}><Plus/></button>
         <button aria-label={text('Réduire','إبعاد')} onClick={()=>scale(-.15)}><Minus/></button>
-        <button aria-label={overview} onClick={reset}><Scan/></button>
+        <button aria-label={text('Réinitialiser la vue','إعادة ضبط العرض')} onClick={reset}><Scan/></button>
       </div>
       {preview && !record && <output>{num(preview.id+1)} / {preview.chapter[lang]} · {view(preview.id)}</output>}
     </>}

@@ -25,9 +25,20 @@ nav { position:absolute; left:50%; transform:translateX(-50%); gap:4px; border:1
 nav button { min-width:92px; height:34px; border-radius:30px }
 .active { background:#f1ede4; color:#111 }
 .tools svg { width:22px; height:22px }
-.scene { position:absolute; inset:6% 0 4% 16%; touch-action:none }
-[dir=rtl] .scene:not(.along) { inset-inline:16% 0 }
-.scene.along { inset-inline:0 }
+.scene { position:absolute; inset:6% 0 4% 16%; touch-action:none; mask-image:linear-gradient(transparent,#000 13% 87%,transparent) }
+[dir=rtl] .scene:not(.along) { left:0; right:16% }
+.scene.along { inset-inline:0; mask-image:linear-gradient(transparent 12%,#000 30% 71%,transparent 92%) }
+.markers { position:absolute; inset:0; pointer-events:none; overflow:hidden }
+.marker { position:absolute; top:0; left:0; width:0; height:0 }
+.marker::before { content:''; position:absolute; bottom:0; height:28px; border-left:1px solid var(--red) }
+.marker.lower::before { top:0 }
+.marker.lower div { top:28px; bottom:auto }
+.marker::after { content:''; position:absolute; top:-3px; left:-3px; width:7px; height:7px; border-radius:50%; background:var(--red); box-shadow:0 0 0 3px #0b0909aa }
+.marker div { position:absolute; bottom:28px; transform:translateX(-50%); padding:3px 7px; background:#090908de; font:14px 'IBM Plex Mono'; color:#e4dacc; white-space:nowrap; text-align:center }
+.marker small { display:none }
+.nearest div { font-size:clamp(19px,1.6vw,26px); color:#fff }
+.nearest small { display:block; color:#f2b59f }
+[dir=rtl] .back svg { transform:scaleX(-1) }
 aside { position:absolute; inset-inline-start:var(--edge); top:48%; transform:translateY(-50%); pointer-events:none }
 small, output, .chapters bdi { font:12px 'IBM Plex Mono','IBM Plex Sans Arabic',monospace; color:var(--muted) }
 .eyebrow { color:var(--red); text-transform:uppercase; letter-spacing:.12em; display:flex; align-items:center; gap:10px }
@@ -35,12 +46,12 @@ small, output, .chapters bdi { font:12px 'IBM Plex Mono','IBM Plex Sans Arabic',
 h1 { font-weight:400; font-size:clamp(40px,4.35vw,82px); margin:20px 0 12px; letter-spacing:-.055em; line-height:1.04 }
 [dir=rtl] :is(h1,small) { letter-spacing:0; line-height:1.3 }
 aside p { color:var(--muted); margin:0 }
-.chapters { margin-top:clamp(28px,7vh,100px); width:clamp(195px,17vw,310px); pointer-events:auto }
-.chapters button { text-align:start; border-top:1px solid var(--line); width:100%; height:clamp(58px,8.6vh,100px); gap:18px }
+.chapters { margin-top:clamp(28px,7vh,100px); width:clamp(210px,18vw,310px); pointer-events:auto }
+.chapters button { text-align:start; border-top:1px solid var(--line); width:100%; height:clamp(58px,8.6vh,100px); gap:12px }
 .chapters button:last-child { border-bottom:1px solid var(--line) }
 .chapters small { color:var(--red) }
 .chapters bdi { display:block; margin-top:3px }
-.chapters svg { margin-inline-start:auto }
+.chapters .count { margin-inline-start:auto; color:var(--muted) }
 .zoom { position:absolute; bottom:100px; inset-inline-end:var(--edge); display:grid; gap:6px }
 .zoom button,.transport button,.close { border-radius:40px; border:1px solid var(--line); background:#10100fea; width:40px; height:40px }
 output { position:absolute; left:56%; transform:translateX(-50%); bottom:86px; color:white; background:#161411; padding:9px 15px }
@@ -76,12 +87,17 @@ dialog h2 { margin:4px 0 24px; padding-inline-end:40px }
   .tools { gap:12px }
   nav { left:auto; transform:none; inset-inline-end:0; top:90px }
   nav button { min-width:55px; height:30px; font-size:13px }
-  nav svg,footer div,.chapters svg { display:none }
+  nav svg,footer div,.chapters svg,.chapters .count { display:none }
+  .marker div { font-size:11px; padding:2px 4px }
+  .nearest div { font-size:15px }
+  .marker div { bottom:18px }
+  .marker.lower div { top:18px }
+  .marker::before { height:18px }
   aside { inset:91px var(--edge) 64px; transform:none }
   h1 { font-size:32px; margin:10px 0 }
   aside p { font-size:13px }
   .eyebrow { font-size:10px }
-  .scene:not(.along),[dir=rtl] .scene:not(.along),.scene.along { inset:22% -7% 19% }
+  .scene:not(.along),[dir=rtl] .scene:not(.along),.scene.along { inset:22% 0 19% }
   .chapters { position:absolute; bottom:0; width:100%; display:flex; border-top:1px solid var(--line) }
   .chapters button,.chapters button:last-child { border:none; flex-direction:column; align-items:flex-start; font-size:14px; gap:4px; height:76px }
   .chapters bdi { font-size:11px }
