@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#090908"/>
-  <g transform="rotate(-17 16 16)" fill="none" stroke="#ff6044" stroke-width="2">
-    <ellipse cx="16" cy="10" rx="11.5" ry="4.5"/>
-    <ellipse cx="16" cy="16" rx="11.5" ry="4.5"/>
-    <ellipse cx="16" cy="22" rx="11.5" ry="4.5"/>
-  </g>
+  <rect width="32" height="32" rx="7" fill="#101421"/>
+  <path d="M5 9 15 16 25 5M15 16 9 27M15 16 26 23" fill="none" stroke="#ff8066" stroke-width="1.7"/>
+  <path d="M15 7Q16 15 24 16 16 17 15 25 14 17 6 16 14 15 15 7" fill="#fff4de"/>
+  <circle cx="5" cy="9" r="2" fill="#ff8066"/>
+  <circle cx="25" cy="5" r="2.6" fill="#ff8066"/>
+  <circle cx="9" cy="27" r="2.4" fill="#ff8066"/>
+  <circle cx="26" cy="23" r="2" fill="#fff4de"/>
 </svg>

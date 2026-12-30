@@ -1,14 +1,14 @@
 * { box-sizing:border-box }
 :root {
   color:#f3efe6;
-  --muted:#aca89f;
+  --muted:#aeb6c9;
   --line:#ffffff26;
-  --red:#ff6044;
+  --red:#ff8066;
   --edge:clamp(20px,3.6vw,72px);
   font:16px 'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;
   color-scheme:dark;
 }
-main { height:100dvh; position:relative; overflow:hidden; background:radial-gradient(ellipse at 65% 50%,#181410 0%,#0c0b0a 44%,#080808 80%) }
+main { height:100dvh; position:relative; overflow:hidden; background:radial-gradient(ellipse at 62% 46%,#192034 0%,#0d101d 46%,#07080e 85%) }
 button { color:inherit; font:inherit; background:none; border:none; padding:0; display:flex; align-items:center; justify-content:center; gap:9px; cursor:pointer }
 button:disabled { opacity:.35; cursor:default }
 button:hover:not(:disabled),button:focus-visible { color:var(--red) }
@@ -17,27 +17,30 @@ svg { width:18px; height:18px; stroke-width:1.6 }
 header,footer { position:absolute; z-index:2; inset-inline:var(--edge); display:flex; align-items:center; justify-content:space-between }
 header { height:92px; border-bottom:1px solid var(--line) }
 .brand { font-size:26px; font-weight:600; letter-spacing:-1px; gap:12px }
-.brand svg { width:44px; height:44px; color:var(--red); stroke-width:2.3 }
+.brand img { width:44px; height:44px }
 .brand i { width:1px; height:22px; background:#ffffff55 }
 .brand b { font:600 26px 'IBM Plex Sans Arabic' }
 nav,.tools,footer div,.transport { display:flex; align-items:center; gap:24px }
 nav { position:absolute; left:50%; transform:translateX(-50%); gap:4px; border:1px solid var(--line); padding:4px; border-radius:40px; font-size:14px; color:var(--muted) }
-nav button { min-width:92px; height:34px; border-radius:30px }
+nav button { padding-inline:16px; height:34px; border-radius:30px }
 .active { background:#f1ede4; color:#111 }
 .tools svg { width:22px; height:22px }
-.scene { position:absolute; inset:6% 0 4% 16%; touch-action:none; mask-image:linear-gradient(transparent,#000 13% 87%,transparent) }
-[dir=rtl] .scene:not(.along) { left:0; right:16% }
-.scene.along { inset-inline:0; mask-image:linear-gradient(transparent 12%,#000 30% 71%,transparent 92%) }
-.markers { position:absolute; inset:0; pointer-events:none; overflow:hidden }
-.marker { position:absolute; top:0; left:0; width:0; height:0 }
-.marker::before { content:''; position:absolute; bottom:0; height:28px; border-left:1px solid var(--red) }
-.marker.lower::before { top:0 }
-.marker.lower div { top:28px; bottom:auto }
-.marker::after { content:''; position:absolute; top:-3px; left:-3px; width:7px; height:7px; border-radius:50%; background:var(--red); box-shadow:0 0 0 3px #0b0909aa }
-.marker div { position:absolute; bottom:28px; transform:translateX(-50%); padding:3px 7px; background:#090908de; font:14px 'IBM Plex Mono'; color:#e4dacc; white-space:nowrap; text-align:center }
-.marker small { display:none }
-.nearest div { font-size:clamp(19px,1.6vw,26px); color:#fff }
-.nearest small { display:block; color:#f2b59f }
+.scene { position:absolute; inset:96px 7% 75px 24%; touch-action:none }
+[dir=rtl] .scene { left:7%; right:24% }
+.scene.inspecting { inset:10% 0 8%; mask-image:linear-gradient(transparent,#000 25% 75%,transparent) }
+.chart { position:absolute; inset:0; pointer-events:none; overflow:hidden; background:radial-gradient(#bac9ff24 .75px,transparent 1px) center / 30px 30px }
+.chart svg { width:100%; height:100%; stroke:#c2d5ffaf; stroke-width:1; stroke-dasharray:3 3 }
+.chart .relation { stroke:var(--red); stroke-width:1.8; stroke-dasharray:none }
+.chart circle { fill:#fff4de; stroke:none; filter:drop-shadow(0 0 4px #ffe1b9) }
+.hub { position:absolute; top:0; left:0; width:0; height:0; z-index:1 }
+.hub::before { content:''; position:absolute; width:22px; height:22px; left:-11px; top:-11px; background:#fff5d8; clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%) }
+.hub::after { content:''; position:absolute; left:-4px; top:-4px; width:8px; height:8px; border-radius:50%; background:#fff5d8; box-shadow:0 0 15px 4px #ffd89780 }
+.hub span { position:absolute; bottom:12px; transform:translateX(-50%); text-align:center; white-space:nowrap; font:clamp(16px,1.55vw,28px) 'IBM Plex Mono'; text-shadow:0 1px 6px #050609,0 0 12px #050609 }
+.hub small { display:block; color:#cfd7ed }
+.legend { margin-top:28px; display:grid; gap:8px }
+.legend small { display:flex; align-items:center; gap:10px; font-size:11px }
+.legend small:before { content:''; width:28px; border-top:1px dashed #c2d5ff99 }
+.legend small:last-child:before { border-top:2px solid var(--red) }
 [dir=rtl] .back svg { transform:scaleX(-1) }
 aside { position:absolute; inset-inline-start:var(--edge); top:48%; transform:translateY(-50%); pointer-events:none }
 small, output, .chapters bdi { font:12px 'IBM Plex Mono','IBM Plex Sans Arabic',monospace; color:var(--muted) }
@@ -69,7 +72,7 @@ footer small { font-size:11px }
 .catalog h1 { margin:35px 0 }
 .catalog button { width:100%; display:grid; grid-template-columns:5% 15% 20% 25% 25% auto; gap:0; text-align:start; border-top:1px solid var(--line); padding-block:12px }
 .catalog img { width:min(85%,116px) }
-dialog { background:#141310; color:inherit; padding:30px; border:1px solid var(--line); width:min(92vw,850px) }
+dialog { background:#101421; color:inherit; padding:30px; border:1px solid var(--line); width:min(92vw,850px) }
 dialog::backdrop { background:#000d }
 dialog video { width:100%; max-height:60vh; background:black }
 dialog span, dialog p { margin:16px 0; color:var(--muted) }
@@ -101,27 +104,31 @@ dialog:has(.comparison) video { max-height:clamp(150px,100dvh - 365px,490px); as
 }
 @media(max-width:1000px){
   footer div span:last-child { display:none }
-  .scene:not(.along) { inset-inline:21% 0 }
+  .scene:not(.inspecting) { left:30%; right:8% }
+  [dir=rtl] .scene:not(.inspecting) { left:8%; right:30% }
 }
 @media(max-width:760px), (max-aspect-ratio: 1/1){
   header { height:70px }
   .brand { font-size:20px; gap:7px }
-  .brand svg { width:32px }
+  .brand img { width:32px; height:32px }
   .brand b { font-size:21px }
   .tools { gap:12px }
   nav { left:auto; transform:none; inset-inline-end:0; top:90px }
-  nav button { min-width:55px; height:30px; font-size:13px }
+  nav button { padding-inline:10px; height:30px; font-size:13px }
   nav svg,footer div,.chapters svg,.chapters .count { display:none }
-  .marker div { font-size:11px; padding:2px 4px }
-  .nearest div { font-size:15px }
-  .marker div { bottom:18px }
-  .marker.lower div { top:18px }
-  .marker::before { height:18px }
+  .hub span { font-size:12px; bottom:8px }
+  .hub small { display:none }
+  .hub span { background:#0c0f19dc; padding:1px 3px }
+  .hub::before { transform:scale(.7) }
+  .hub::after { transform:scale(.7) }
+  .legend { position:absolute; bottom:84px; margin:0; gap:4px }
+  .legend small { font-size:10px }
   aside { inset:91px var(--edge) 64px; transform:none }
   h1 { font-size:32px; margin:10px 0 }
   aside p { font-size:13px }
   .eyebrow { font-size:10px }
-  .scene:not(.along),[dir=rtl] .scene:not(.along),.scene.along { inset:22% 0 19% }
+  .scene:not(.inspecting),[dir=rtl] .scene:not(.inspecting) { inset:225px 10px 192px }
+  .scene.inspecting { inset:22% 0 19% }
   .chapters { position:absolute; bottom:0; width:100%; display:flex; border-top:1px solid var(--line) }
   .chapters button,.chapters button:last-child { border:none; flex-direction:column; align-items:flex-start; font-size:14px; gap:4px; height:76px }
   .chapters bdi { font-size:11px }

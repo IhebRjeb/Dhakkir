@@ -4,7 +4,12 @@
 The aim is to let people explore recordings, connect different viewpoints and
 contribute what they remember without erasing earlier accounts.
 
-## Prototype 0.3 · Connecting perspectives
+## Prototype 0.3.1 · Constellation of witnesses
+
+There is no prescribed first image. **Enter through a chapter, a fragment or
+the index.** The same 42 studies form three branching groups instead of a
+continuous loop. Their positions are composed for reading, not calculated
+from historical or geographic evidence.
 
 **This is a study of how to navigate an archive, not a collection of historical
 footage.** The [42 motion studies](./public/demo/) are silent, six-second camera
@@ -18,9 +23,10 @@ where you left it. These three existing illustrations are grouped as a fictional
 scene, not synchronized or verified recordings. The link symbol in **Index**
 identifies the set. Closing the player leaves the last viewpoint selected.
 
-Choose a chapter, click a still or open **Index**. Drag to orbit, scroll to
-zoom, use left/right arrows to move between fragments, and select **Visionner**
-to play. The closest visible date marker shows its chapter and fragment count.
+Hover or tab to a chapter to isolate its group. **Pale dashed branches** group
+records by chapter. **Solid coral lines** connect the three fictional views.
+Drag to orbit, scroll to zoom, use left/right arrows to browse in catalog
+order after selection, and select **Visionner** to play.
 Escape closes the player, then returns to the previous camera view or index
 row. The reset control restores the starting view. Switch between French and
 Arabic in the header; reduced motion follows your system preference.
@@ -41,8 +47,8 @@ For Vercel, use the Vite preset and repository root.
 Run `node --experimental-strip-types --test tests/catalog.test.mjs` to check
 catalog reordering and invalid links.
 
-**[Visual direction: The Memory Thread](./VISUAL_DIRECTION.md)** — atlas study,
-camera storyboard, interaction controls and first prototype review criteria.
+**[Visual direction: Constellation of witnesses](./VISUAL_DIRECTION.md)** —
+design rationale, visual vocabulary, references and workshop plan.
 
 ## What the research changes
 
@@ -70,7 +76,7 @@ Keep Tunis as the first detailed focus without presenting it as all of Tunisia.
 
 ## Long-term goal: one archive, two experiences
 
-- **Web:** orbit the collection, follow a thread, play a recording, compare
+- **Web:** orbit the collection, explore a chapter, play a recording, compare
   perspectives and suggest context at a particular timecode. Offer an equivalent
   searchable list and keyboard controls. Start with Arabic (RTL) and French.
 - **Installation:** test right-hand selection and left-hand enrichment with
@@ -88,9 +94,10 @@ Keep Tunis as the first detailed focus without presenting it as all of Tunisia.
   order. [The catalog](./src/catalog.ts) maps DHK–23 to asset 22 (JPEG and
   MP4) regardless of position. The comparison references existing records;
   it does not add to the 8 + 14 + 20 unique fragments.
-- [The scene](./src/Thread.tsx) uses React Three Fiber and Three.js. Position
-  comes from list order, not geographic information or verified event links.
-- [The interface](./src/main.tsx) shares selection between the helix, index
+- [The sky chart](./src/sky.ts) assigns each stable ID an editorial position,
+  depth and branch. [The scene](./src/Constellation.tsx) projects the frames
+  and their diagram together with React Three Fiber, Three.js and SVG.
+- [The interface](./src/main.tsx) shares selection between the constellation, index
   and native video player. [Styles](./src/style.css) handle responsive layout.
   Playheads are kept in memory, not saved across reloads.
 
@@ -100,19 +107,21 @@ Keep Tunis as the first detailed focus without presenting it as all of Tunisia.
 | --- | --- | --- |
 | **0.1 · Baseline** | Helix, chapter navigation, index, silent playback, French and Arabic | Reach all 42 studies from the index and play a chosen fragment. |
 | **0.2 · Orientation** | Anchored dates, folded thread, neighboring frames and restored navigation. | A visitor can find 14 January, inspect two fragments and retrace the journey in either language without dragging. |
-| **0.3 · Ready for review** | Stable IDs and one linked street/window/rooftop set. [Review checklist](./VISUAL_DIRECTION.md#next-review) | A visitor can tell why the three are linked, switch perspectives and resume the first clip. Reordering the catalog preserves links and unique counts. |
-| **0.4 · Contribute locally** | Timecoded suggestions, simulated review and revision history separate from fixtures | Pending and rejected edits leave the record intact. Accepted edits and history survive reload. |
+| **0.3 · Compare** | Stable IDs and one linked street/window/rooftop set. | Switch perspectives and resume the first clip without duplicating records. |
+| **0.3.1 · Review now** | Replace the loop with three branching groups. [Workshop checklist](./VISUAL_DIRECTION.md#next-review) | Visitors can distinguish a chapter from a linked scene and explain what position does not mean. |
+| **0.4 · On hold: participatory memory** | Timecoded suggestions, simulated review and revision history separate from fixtures | Pending and rejected edits leave the record intact. Accepted edits and history survive reload. |
 | **Installation trial** | Export a versioned snapshot with IDs, coordinates, units and reviewed links. Test gestures and projection. | A participant can find the same record on both surfaces without being recorded. |
 | **Community pilot** | Agree on rights, review roles, storage and preservation before publishing real material. | Partners can demonstrate a correction, a withdrawal and a restore. |
 
-Defer a full constellation, mosaic and backend until the comparison exercise
-shows which relationships need a different view. In the meantime, use the same
-42 fixtures so changes to navigation can be judged independently of content.
+Before 0.4, review the map with Zeineb. Decide which relationships may be
+suggested, who can review them and how uncertain memories should appear.
+Keep the corpus fixed for that exercise. No submission form, public uploads,
+new database or installation dependency in this visual pass.
 
 **Future review example (fictional):** at 00:04 a visitor recognizes a landmark.
 They suggest a place and explain why. The suggestion is pending; published
-metadata stays unchanged. A simulated reviewer accepts it. The fragment moves
-in the place-based view, with its former position briefly marked. History shows
+metadata stays unchanged. A simulated reviewer accepts it. The place label
+changes, but the chapter layout stays still. History shows
 the original value, suggestion, decision and reason. A rejected suggestion
 does not move the fragment. A translation adds context without moving it.
 Conflicting recollections can coexist without becoming verified facts.

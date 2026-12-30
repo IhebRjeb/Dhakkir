@@ -2,6 +2,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {buildCatalog} from '../src/catalog.ts'
 import fixtures from '../src/chapters.json' with {type:'json'}
+import {branches,hubs,stars} from '../src/sky.ts'
+
+test('every fragment follows an acyclic branch to its own chapter', () => {
+  const parents = new Map(branches.map(({star,parent})=>[star,parent]))
+  assert.equal(new Set(stars.map(s=>`${s.x},${s.y}`)).size,stars.length)
+  for(const star of stars) {
+    const visited = new Set()
+    let node = star
+    while(parents.has(node)) {
+      assert(!visited.has(node),`Cycle at DHK-${node.record.id}`)
+      visited.add(node)
+      node = parents.get(node)
+    }
+    assert(hubs.includes(node))
+    assert.equal(node.chapter,star.record.chapter)
+  }
+})
 
 test('reordering does not reassign viewpoints, media or chapter counts', () => {
   const original = buildCatalog(fixtures)

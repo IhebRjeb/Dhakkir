@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowRight, ArrowUpRight, CircleHelp, Grab, Link2, List, Minus, Mouse, MoveHorizontal, Orbit, Play, Plus, Scan, X } from 'lucide-react'
-import Thread from './Thread'
+import { ArrowLeft, ArrowRight, ArrowUpRight, CircleHelp, Grab, Link2, List, Minus, Mouse, MoveHorizontal, Network, Play, Plus, Scan, X } from 'lucide-react'
+import Constellation from './Constellation'
 import {chapters,records,perspectives} from './catalog'
 import '@fontsource/ibm-plex-sans/latin-400.css'
 import '@fontsource/ibm-plex-sans/latin-600.css'
@@ -19,6 +19,7 @@ function App() {
   const [index,setIndex] = useState(false)
   const [selected,setSelected] = useState<number|null>(null)
   const [hovered,hover] = useState<number|null>(null)
+  const [chapterStart,highlightChapter] = useState<number|null>(null)
   const [mode,setMode] = useState<'help'|'video'|null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const times = useRef(new Map<number,{time:number,paused:boolean}>())
@@ -51,6 +52,7 @@ function App() {
     }
   }
   function select(i:number, button?:HTMLButtonElement) {
+    highlightChapter(null)
     if(index || selected===null) {
       origin.current = button ?? null
       fromIndex.current = index
@@ -78,6 +80,7 @@ function App() {
     restore.current = null
   },[index,inspecting])
   function reset() {
+    highlightChapter(null)
     setIndex(false)
     setSelected(null)
     hover(null)
@@ -127,13 +130,11 @@ function App() {
   return <main>
     <header>
       <button className="brand" onClick={reset} aria-label={overview} dir="ltr">
-        <svg viewBox="0 0 52 46" fill="none" stroke="currentColor" strokeWidth="2.2">
-          {[0,1,2,3].map(i=><ellipse key={i} cx="26" cy={13+i*7} rx="23" ry="8" transform="rotate(-17 26 23)"/>)}
-        </svg>
+        <img src="/favicon.svg" alt=""/>
         Dhakkir <i/> <b lang="ar">ذكِّر</b>
       </button>
       <nav>
-        <button className={!index?'active':''} onClick={()=>{setIndex(false);setSelected(null);hover(null)}}><Orbit/>{text('Fil','الخيط')}</button>
+        <button className={!index?'active':''} onClick={()=>{setIndex(false);setSelected(null);hover(null)}}><Network/>{text('Constellation','الكوكبة')}</button>
         <button ref={indexButton} className={index?'active':''} onClick={()=>{setIndex(!index);hover(null)}}><List/>{text('Index','الفهرس')}</button>
       </nav>
       <div className="tools">
@@ -141,7 +142,7 @@ function App() {
         <button aria-label={help} onClick={()=>setMode('help')}><CircleHelp/></button>
       </div>
     </header>
-    <section className={`scene ${record?'along':''}`} hidden={index} dir="ltr" ref={scene} tabIndex={-1} aria-label={overview}
+    <section className={`scene ${record?'inspecting':''}`} hidden={index} dir="ltr" ref={scene} tabIndex={-1} aria-label={overview}
       style={{cursor:preview?'pointer':'grab'}}
       onWheel={e=>scale(-Math.sign(e.deltaY)*.08)}
       onPointerDown={e=>{if(e.button===0) drag.current={x:e.clientX,y:e.clientY,rotation,tilt}}}
@@ -156,7 +157,7 @@ function App() {
         if(record && d && Math.abs(e.clientX-d.x)>45) step(e.clientX<d.x?1:-1)
         drag.current=null
       }} onPointerLeave={()=>{drag.current=null;hover(null)}}>
-      <Thread {...{selected,rotation,tilt,select,hover,reduced}} lang={lang} zoom={record ? detailZoom : overviewZoom}/>
+      <Constellation {...{selected,hovered,chapterStart,rotation,tilt,select,hover,reduced}} lang={lang} zoom={record ? detailZoom : overviewZoom}/>
     </section>
     <section className="catalog" hidden={!index} ref={catalog}>
       <h1>{text('Index des fragments','فهرس المقاطع')} <small>{records.length}</small></h1>
@@ -172,11 +173,17 @@ function App() {
         <h1>{text('Tunisie','تونس')}<br/><bdi>2008–2011</bdi></h1>
         <p>{text('42 fragments · 3 chapitres','٤٢ مقطعًا · ٣ فصول')}</p>
         <div className="chapters">
-          {chapters.map((c,i)=><button key={c.start} onClick={e=>select(c.start,e.currentTarget)}>
+          {chapters.map((c,i)=><button key={c.start} onClick={e=>select(c.start,e.currentTarget)}
+            onMouseEnter={()=>highlightChapter(c.start)} onMouseLeave={()=>highlightChapter(null)}
+            onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))highlightChapter(c.start)}} onBlur={()=>highlightChapter(null)}>
             <small>{num(i+1)}</small>
             <span>{c[lang]}<bdi>{c.date}</bdi></span>
             <small className="count">{num(c.count)}</small><ArrowUpRight/>
           </button>)}
+        </div>
+        <div className="legend">
+          <small>{text('Même chapitre','الفصل نفسه')}</small>
+          <small>{text('Scène fictive liée','مشهد تخيّلي مشترك')}</small>
         </div>
       </aside>
     {!index && <>
@@ -225,7 +232,8 @@ function App() {
         </section>}
       </> : mode==='help' && <>
         <h2 id="dialog-title">{help}</h2>{hints}
-        <p>{text('Choisissez un chapitre ou une image. Parcourez le fil, puis sélectionnez Visionner. Échap revient à la vue précédente.','اختر فصلًا أو صورة، تنقّل على الخيط ثم اختر مشاهدة. اضغط Esc للعودة.')}</p>
+        <p>{text('Choisissez un chapitre ou une image, puis sélectionnez Visionner. Échap revient à la vue précédente.','اختر فصلًا أو صورة ثم اختر مشاهدة. اضغط Esc للعودة.')}</p>
+        <p>{text('Chaque image est un fragment. Les branches pâles regroupent les chapitres. Seuls les traits corail relient les trois vues d’une scène fictive. Les distances ne mesurent ni le temps ni la géographie.','كل صورة مقطع. تجمع الفروع الباهتة مقاطع كل فصل. وحدها الخطوط المرجانية تربط ثلاث زوايا لمشهد تخيّلي. المسافات لا تمثّل الزمن أو الجغرافيا.')}</p>
         <p>{text('Ces 42 illustrations animées sont fictives. Leur nombre ne mesure pas l’ampleur des mobilisations.','هذه المقاطع الـ٤٢ رسوم متحركة تخيّلية. عددها لا يعكس حجم التحركات.')}</p>
       </>}
     </dialog>
