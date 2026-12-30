@@ -25,8 +25,8 @@ answers a different question: **which images can I look at together, and why?**
 | --- | --- | --- |
 | One still with a pin of light | One of 42 synthetic studies | A verified document, a person or a whole event |
 | Four-point light and date | Chapter heading, not a 43rd item | Geographic origin or a timeline axis |
-| Pale broken branch | Editorial membership of a chapter | Direct evidence that two recordings depict the same moment |
-| Continuous coral link | Deliberately staged comparison: DHK–25, 23 and 24 | Historical verification or a shared clock |
+| Broken branch and colored pin | Editorial membership of a chapter | Direct evidence that two recordings depict the same moment |
+| Continuous red link | Deliberately staged comparison: DHK–25, 23 and 24 | Historical verification or a shared clock |
 | Frame size, depth and empty space | Composition and legibility | Popularity, confidence, magnitude of a protest or historical silence |
 
 The [chart](./src/sky.ts) is a hand-composed study for this corpus. Coordinates
@@ -38,11 +38,15 @@ placement; designing a layout for thousands of records is a separate project.
 
 - **Mark:** [one light, several directions](./public/favicon.svg). The header
   and browser tab share the same asymmetrical drawing. No orbital rings.
-- **Palette:** midnight ink `#090B13`, ivory `#F3EFE6`, cool gray `#AEB6C9`,
-  coral `#FF8066`. Line style carries meaning independently of color.
-- **Type:** IBM Plex Sans and Sans Arabic for reading, Mono for dates and IDs.
-  Mirror the interface, never the images. The same fragment has the same ID
-  in both languages.
+- **Print direction:** treat the screen as a contact sheet on warm paper
+  `#F5EFDF`. Ink `#201E19` carries the text. Teal, ochre and vermilion pins
+  match the three numbered chapters. Line style works independently of color.
+  Texture belongs to the paper, never to the player.
+- **Type:** keep تونس and TUNISIE together in both languages. Barlow Condensed
+  and Lalezar give the headline its weight. IBM Plex handles reading and IDs.
+  [Snaga Arabic](https://fonts.adobe.com/fonts/snaga-arabic) is preferred
+  when already available; no Adobe font files are redistributed. A licensed
+  Adobe Fonts web project is needed for consistent Snaga delivery.
 - **Spectralité:** surrounding images recede when a witness comes forward.
   Bring them back in place. Keep the actual video free of visual effects.
 - **Foisonnement:** read the collection first as a field, then isolate one
@@ -69,6 +73,8 @@ These are design precedents, not sources of footage or assets.
 
 | Reference | Observation | What Dhakkir does differently |
 | --- | --- | --- |
+| [Filming Revolution](https://filmingrevolution.supdigital.org/) | Colored points offer an entrance to a documentary network. | Pins identify chapters; the still itself remains the primary entry point. |
+| [858.ma entrance](https://858.ma/) | Bold Arabic and Latin lettering share a sparse page, with a visible archive count. | Keep both scripts on the map itself, without a separate splash screen. |
 | [Forbidden Library](https://library.curiositylab.media/) · [source note](https://library.curiositylab.media/about.html) | A country's documented list becomes a barb. The caveat about what is not documented matters as much as the form. | Keep the scale change and visible limits. Retire the wire, whose metaphor belongs to censorship. |
 | [100,000 Stars · Google Data Arts Team](https://experiments.withgoogle.com/100000-stars) | Zoom reveals a smaller named set. The project distinguishes measured positions from its artistic galaxy view. | Distinguish editorial placement from evidence. Give names to chapters rather than labeling every image at once. |
 | [Histography](https://www.histography.io/) | The introduction defines a dot as an event and offers a time-range control. | Our unit is a recording, not an event. Preserve chronological access in the index without making time the only route. |

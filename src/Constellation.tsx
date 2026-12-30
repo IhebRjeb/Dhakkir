@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { Euler, Group, MathUtils, SRGBColorSpace, TextureLoader, Vector3 } from 'three'
-import { perspectives, records } from './catalog'
+import { chapters, perspectives, records } from './catalog'
 import { branches, hubs, stars } from './sky'
 
 type Props = {
@@ -123,11 +123,12 @@ function Field({selected, hovered, chapterStart, zoom, rotation, tilt, reduced, 
           onClick={e=>{e.stopPropagation();if(e.delta<5)select(i)}}>
           <planeGeometry args={[1,.625]}/>
           <meshBasicMaterial map={map} toneMapped={false}
-            color={faded?'#393948':highlighted||related?'white':star.z<0?'#b0b5c7':'#eeeef7'}/>
+            transparent={Boolean(faded)} opacity={faded ? .14 : 1}
+            color={highlighted||related?'white':star.z<0?'#e5dac5':'#fff9ee'}/>
         </mesh>
         <mesh position={[0,0,-.003]}>
           <planeGeometry args={[1.035,.66]}/>
-          <meshBasicMaterial color={highlighted?'#ff785e':related?'#ffc497':faded?'#232432':'#858a9b'}/>
+          <meshBasicMaterial color={highlighted?'#c82d19':related?'#ba6612':faded?'#f5efdf':'#201e19'}/>
         </mesh>
       </group>
     })}
@@ -142,9 +143,9 @@ export default function Constellation(props: Props) {
         {branches.map(({star,parent})=>{
           const linked = 'record' in parent && perspectives.includes(star.record) && perspectives.includes(parent.record)
           const dim = props.chapterStart!==null && props.chapterStart!==star.record.chapter.start
-          return <g key={star.record.id} opacity={dim?.15:1} className={linked?'relation':''}>
+          return <g key={star.record.id} opacity={dim ? .15 : 1} data-chapter={chapters.indexOf(star.record.chapter)+1} className={linked?'relation':''}>
             <path/>
-            <circle r={star.z+2.4}/>
+            <circle r={star.z+4}/>
           </g>
         })}
       </svg>

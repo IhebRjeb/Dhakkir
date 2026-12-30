@@ -23,8 +23,8 @@ where you left it. These three existing illustrations are grouped as a fictional
 scene, not synchronized or verified recordings. The link symbol in **Index**
 identifies the set. Closing the player leaves the last viewpoint selected.
 
-Hover or tab to a chapter to isolate its group. **Pale dashed branches** group
-records by chapter. **Solid coral lines** connect the three fictional views.
+Hover or tab to a chapter to isolate its group. **Dashed branches** group
+records by chapter. **Solid red lines** connect the three fictional views.
 Drag to orbit, scroll to zoom, use left/right arrows to browse in catalog
 order after selection, and select **Visionner** to play.
 Escape closes the player, then returns to the previous camera view or index

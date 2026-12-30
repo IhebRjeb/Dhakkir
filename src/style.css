@@ -1,62 +1,77 @@
 * { box-sizing:border-box }
 :root {
-  color:#f3efe6;
-  --muted:#aeb6c9;
-  --line:#ffffff26;
-  --red:#ff8066;
+  --paper:#f5efdf;
+  --ink:#201e19;
+  --muted:#57534b;
+  --line:#201e1945;
+  --red:#bd2d18;
+  --arabic:'Snaga Arabic','snaga-arabic','Lalezar','IBM Plex Sans Arabic',sans-serif;
+  --display:'Barlow Condensed',var(--arabic);
+  color:var(--ink);
   --edge:clamp(20px,3.6vw,72px);
   font:16px 'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;
-  color-scheme:dark;
+  color-scheme:light;
 }
-main { height:100dvh; position:relative; overflow:hidden; background:radial-gradient(ellipse at 62% 46%,#192034 0%,#0d101d 46%,#07080e 85%) }
+main { height:100dvh; position:relative; overflow:hidden; background:var(--paper) }
+main::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.075; mix-blend-mode:multiply; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='165' height='165'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
 button { color:inherit; font:inherit; background:none; border:none; padding:0; display:flex; align-items:center; justify-content:center; gap:9px; cursor:pointer }
 button:disabled { opacity:.35; cursor:default }
 button:hover:not(:disabled),button:focus-visible { color:var(--red) }
 button:focus-visible { outline:2px solid var(--red); outline-offset:3px }
 svg { width:18px; height:18px; stroke-width:1.6 }
 header,footer { position:absolute; z-index:2; inset-inline:var(--edge); display:flex; align-items:center; justify-content:space-between }
-header { height:92px; border-bottom:1px solid var(--line) }
-.brand { font-size:26px; font-weight:600; letter-spacing:-1px; gap:12px }
+header { height:92px; border-bottom:2px solid var(--ink) }
+.brand { font:800 32px/1 var(--display); text-transform:uppercase; letter-spacing:-.04em; gap:10px }
 .brand img { width:44px; height:44px }
-.brand i { width:1px; height:22px; background:#ffffff55 }
-.brand b { font:600 26px 'IBM Plex Sans Arabic' }
+.brand b { font:400 37px/1 var(--arabic); letter-spacing:0; color:var(--red) }
 nav,.tools,footer div,.transport { display:flex; align-items:center; gap:24px }
-nav { position:absolute; left:50%; transform:translateX(-50%); gap:4px; border:1px solid var(--line); padding:4px; border-radius:40px; font-size:14px; color:var(--muted) }
-nav button { padding-inline:16px; height:34px; border-radius:30px }
-.active { background:#f1ede4; color:#111 }
+nav { position:absolute; left:50%; transform:translateX(-50%); gap:20px; font-size:15px; font-weight:600; color:var(--muted) }
+nav button { padding-inline:4px; height:34px; border-bottom:2px solid transparent }
+.active { border-color:var(--red); color:var(--red) }
+.tools button:first-child { font:400 22px var(--arabic) }
+[dir=rtl] .tools button:first-child { font:800 20px var(--display) }
 .tools svg { width:22px; height:22px }
 .scene { position:absolute; inset:96px 7% 75px 24%; touch-action:none }
 [dir=rtl] .scene { left:7%; right:24% }
 .scene.inspecting { inset:10% 0 8%; mask-image:linear-gradient(transparent,#000 25% 75%,transparent) }
-.chart { position:absolute; inset:0; pointer-events:none; overflow:hidden; background:radial-gradient(#bac9ff24 .75px,transparent 1px) center / 30px 30px }
-.chart svg { width:100%; height:100%; stroke:#c2d5ffaf; stroke-width:1; stroke-dasharray:3 3 }
+.chart { position:absolute; inset:0; pointer-events:none; overflow:hidden }
+.chart svg { width:100%; height:100%; stroke:#3b372fb0; stroke-width:1; stroke-dasharray:3 3 }
 .chart .relation { stroke:var(--red); stroke-width:1.8; stroke-dasharray:none }
-.chart circle { fill:#fff4de; stroke:none; filter:drop-shadow(0 0 4px #ffe1b9) }
+.chapters button:nth-child(1),.chart g[data-chapter="1"] { --pin:#006860 }
+.chapters button:nth-child(2),.chart g[data-chapter="2"] { --pin:#995500 }
+.chapters button:nth-child(3),.chart g[data-chapter="3"] { --pin:var(--red) }
+.chart circle { fill:var(--pin); stroke:var(--paper); stroke-width:1.5; stroke-dasharray:none }
 .hub { position:absolute; top:0; left:0; width:0; height:0; z-index:1 }
-.hub::before { content:''; position:absolute; width:22px; height:22px; left:-11px; top:-11px; background:#fff5d8; clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%) }
-.hub::after { content:''; position:absolute; left:-4px; top:-4px; width:8px; height:8px; border-radius:50%; background:#fff5d8; box-shadow:0 0 15px 4px #ffd89780 }
-.hub span { position:absolute; bottom:12px; transform:translateX(-50%); text-align:center; white-space:nowrap; font:clamp(16px,1.55vw,28px) 'IBM Plex Mono'; text-shadow:0 1px 6px #050609,0 0 12px #050609 }
-.hub small { display:block; color:#cfd7ed }
+.hub::before { content:''; position:absolute; width:22px; height:22px; left:-11px; top:-11px; background:var(--ink); clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%) }
+.hub span { position:absolute; bottom:12px; transform:translateX(-50%); text-align:center; white-space:nowrap; font:800 clamp(18px,1.75vw,28px)/1 var(--display); background:var(--paper); padding:2px 5px }
+.hub small { display:block; color:var(--ink); margin-top:3px }
 .legend { margin-top:28px; display:grid; gap:8px }
 .legend small { display:flex; align-items:center; gap:10px; font-size:11px }
-.legend small:before { content:''; width:28px; border-top:1px dashed #c2d5ff99 }
+.legend small:before { content:''; width:28px; border-top:1px dashed var(--muted) }
 .legend small:last-child:before { border-top:2px solid var(--red) }
 [dir=rtl] .back svg { transform:scaleX(-1) }
 aside { position:absolute; inset-inline-start:var(--edge); top:48%; transform:translateY(-50%); pointer-events:none }
 small, output, .chapters bdi { font:12px 'IBM Plex Mono','IBM Plex Sans Arabic',monospace; color:var(--muted) }
 .eyebrow { color:var(--red); text-transform:uppercase; letter-spacing:.12em; display:flex; align-items:center; gap:10px }
 .eyebrow:before { content:''; background:currentColor; width:7px; height:7px; border-radius:100% }
-h1 { font-weight:400; font-size:clamp(40px,4.35vw,82px); margin:20px 0 12px; letter-spacing:-.055em; line-height:1.04 }
+h1 { font:800 clamp(40px,4.35vw,82px)/1 var(--display); text-transform:uppercase; margin:16px 0 12px; letter-spacing:-.03em }
 [dir=rtl] :is(h1,small) { letter-spacing:0; line-height:1.3 }
+[dir=rtl] h1 { font-weight:400; font-family:var(--arabic) }
+aside h1 span { display:block; width:fit-content }
+aside h1 [lang=ar] { color:var(--red); font:400 clamp(66px,min(7.5vw,11vh),124px)/.92 var(--arabic); letter-spacing:0; transform:rotate(-4deg) }
+aside h1 [lang=fr] { font:800 clamp(48px,min(5.7vw,9vh),110px)/.95 var(--display); letter-spacing:-.04em }
+aside h1 bdi { display:block; margin-top:8px; font:400 clamp(20px,2vw,32px)/1 'IBM Plex Mono'; letter-spacing:.025em }
+[dir=rtl] aside h1 bdi { text-align:right }
 aside p { color:var(--muted); margin:0 }
-.chapters { margin-top:clamp(28px,7vh,100px); width:clamp(210px,18vw,310px); pointer-events:auto }
+.chapters { margin-top:clamp(20px,4vh,56px); width:clamp(210px,18vw,310px); pointer-events:auto }
 .chapters button { text-align:start; border-top:1px solid var(--line); width:100%; height:clamp(58px,8.6vh,100px); gap:12px }
 .chapters button:last-child { border-bottom:1px solid var(--line) }
-.chapters small { color:var(--red) }
+.chapters button>small:first-child { background:var(--pin); color:white; padding:3px 5px }
+.chapters span { font-weight:600 }
 .chapters bdi { display:block; margin-top:3px }
 .chapters .count { margin-inline-start:auto; color:var(--muted) }
 .zoom { position:absolute; bottom:100px; inset-inline-end:var(--edge); display:grid; gap:6px }
-.zoom button,.transport button,.close { border-radius:40px; border:1px solid var(--line); background:#10100fea; width:40px; height:40px }
+.zoom button,.transport button,.close { border:1px solid var(--ink); background:var(--paper); width:40px; height:40px }
 output { position:absolute; left:56%; transform:translateX(-50%); bottom:86px; color:white; background:#161411; padding:9px 15px }
 footer { bottom:0; height:70px; border-top:1px solid var(--line); color:var(--muted); font-size:13px }
 footer span,dialog span { display:flex; align-items:center; gap:9px }
@@ -66,20 +81,20 @@ footer small { font-size:11px }
 .back { position:absolute; inset-inline-start:0; font-size:14px }
 .focus h1 { font-size:clamp(26px,3vw,52px); margin-top:10px; text-align:center }
 .focus small { justify-content:center }
-.transport .play { width:auto; padding-inline:22px; background:var(--red); color:#0b0909; font-weight:600; height:46px }
+.transport .play { width:auto; padding-inline:22px; background:var(--red); border-color:var(--red); color:white; font-weight:600; height:46px }
 .transport .play:hover { background:white; color:black }
 .catalog { position:absolute; inset:94px var(--edge) 72px; overflow:auto }
 .catalog h1 { margin:35px 0 }
 .catalog button { width:100%; display:grid; grid-template-columns:5% 15% 20% 25% 25% auto; gap:0; text-align:start; border-top:1px solid var(--line); padding-block:12px }
 .catalog img { width:min(85%,116px) }
-dialog { background:#101421; color:inherit; padding:30px; border:1px solid var(--line); width:min(92vw,850px) }
+dialog { background:var(--paper); color:inherit; padding:30px; border:1px solid var(--ink); width:min(92vw,850px) }
 dialog::backdrop { background:#000d }
 dialog video { width:100%; max-height:60vh; background:black }
 dialog span, dialog p { margin:16px 0; color:var(--muted) }
 dialog h2 { margin:4px 0 24px; padding-inline-end:40px }
 .close { position:absolute; top:20px; inset-inline-end:20px }
 .connection,.comparison h3 { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:400 }
-.connection { justify-content:center; color:#f2b59f; text-shadow:0 1px 4px black }
+.connection { justify-content:center; color:var(--red) }
 .catalog svg.linked { display:inline-block; margin-inline-start:6px; color:var(--red); vertical-align:middle }
 .source { margin:10px 0 0; font-size:13px }
 dialog:has(.comparison) video { max-height:clamp(150px,100dvh - 365px,490px); aspect-ratio:8/5; display:block }
@@ -102,6 +117,15 @@ dialog:has(.comparison) video { max-height:clamp(150px,100dvh - 365px,490px); as
   .comparison img { width:100% }
   .comparison span,.source,.connection { font-size:12px }
 }
+@media(min-width:761px) and (min-aspect-ratio:1/1) and (max-height:800px){
+  aside { top:51% }
+  aside h1 { margin:10px 0 }
+  aside h1 [lang=ar] { font-size:9.5vh }
+  aside h1 [lang=fr] { font-size:7.5vh }
+  .chapters,.legend { margin-top:18px }
+  .chapters button { height:7.8vh }
+  .hub small { font-size:10px }
+}
 @media(max-width:1000px){
   footer div span:last-child { display:none }
   .scene:not(.inspecting) { left:30%; right:8% }
@@ -111,20 +135,23 @@ dialog:has(.comparison) video { max-height:clamp(150px,100dvh - 365px,490px); as
   header { height:70px }
   .brand { font-size:20px; gap:7px }
   .brand img { width:32px; height:32px }
-  .brand b { font-size:21px }
+  .brand b { font-size:27px }
   .tools { gap:12px }
   nav { left:auto; transform:none; inset-inline-end:0; top:90px }
-  nav button { padding-inline:10px; height:30px; font-size:13px }
+  nav { gap:8px }
+  nav button { padding-inline:2px; height:30px; font-size:13px }
   nav svg,footer div,.chapters svg,.chapters .count { display:none }
-  .hub span { font-size:12px; bottom:8px }
+  .hub span { font-size:14px; bottom:8px; padding:1px 3px }
   .hub small { display:none }
-  .hub span { background:#0c0f19dc; padding:1px 3px }
   .hub::before { transform:scale(.7) }
-  .hub::after { transform:scale(.7) }
   .legend { position:absolute; bottom:84px; margin:0; gap:4px }
   .legend small { font-size:10px }
   aside { inset:91px var(--edge) 64px; transform:none }
   h1 { font-size:32px; margin:10px 0 }
+  aside h1 { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:8px 0 }
+  aside h1 [lang=ar] { font-size:46px }
+  aside h1 [lang=fr] { font-size:37px }
+  aside h1 bdi { font-size:17px; margin:0; flex-basis:100% }
   aside p { font-size:13px }
   .eyebrow { font-size:10px }
   .scene:not(.inspecting),[dir=rtl] .scene:not(.inspecting) { inset:225px 10px 192px }

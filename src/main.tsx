@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { ArrowLeft, ArrowRight, ArrowUpRight, CircleHelp, Grab, Link2, List, Minus, Mouse, MoveHorizontal, Network, Play, Plus, Scan, X } from 'lucide-react'
 import Constellation from './Constellation'
 import {chapters,records,perspectives} from './catalog'
+import '@fontsource/lalezar/arabic-400.css'
+import '@fontsource/barlow-condensed/latin-800.css'
 import '@fontsource/ibm-plex-sans/latin-400.css'
 import '@fontsource/ibm-plex-sans/latin-600.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
@@ -131,7 +133,7 @@ function App() {
     <header>
       <button className="brand" onClick={reset} aria-label={overview} dir="ltr">
         <img src="/favicon.svg" alt=""/>
-        Dhakkir <i/> <b lang="ar">ذكِّر</b>
+        <span>Dhakkir</span><b lang="ar">ذكِّر</b>
       </button>
       <nav>
         <button className={!index?'active':''} onClick={()=>{setIndex(false);setSelected(null);hover(null)}}><Network/>{text('Constellation','الكوكبة')}</button>
@@ -170,8 +172,8 @@ function App() {
     </section>
       <aside hidden={index || !!record}>
         <small className="eyebrow">{text('Archive audiovisuelle','أرشيف سمعي بصري')}</small>
-        <h1>{text('Tunisie','تونس')}<br/><bdi>2008–2011</bdi></h1>
-        <p>{text('42 fragments · 3 chapitres','٤٢ مقطعًا · ٣ فصول')}</p>
+        <h1><span lang="ar" dir="rtl">تونس</span><span lang="fr">Tunisie</span><bdi>2008—2011</bdi></h1>
+        <p><bdi>{ar?'٤٢':'42'}</bdi> {text('fragments · 3 chapitres','مقطعًا · ٣ فصول')}</p>
         <div className="chapters">
           {chapters.map((c,i)=><button key={c.start} onClick={e=>select(c.start,e.currentTarget)}
             onMouseEnter={()=>highlightChapter(c.start)} onMouseLeave={()=>highlightChapter(null)}
@@ -233,7 +235,7 @@ function App() {
       </> : mode==='help' && <>
         <h2 id="dialog-title">{help}</h2>{hints}
         <p>{text('Choisissez un chapitre ou une image, puis sélectionnez Visionner. Échap revient à la vue précédente.','اختر فصلًا أو صورة ثم اختر مشاهدة. اضغط Esc للعودة.')}</p>
-        <p>{text('Chaque image est un fragment. Les branches pâles regroupent les chapitres. Seuls les traits corail relient les trois vues d’une scène fictive. Les distances ne mesurent ni le temps ni la géographie.','كل صورة مقطع. تجمع الفروع الباهتة مقاطع كل فصل. وحدها الخطوط المرجانية تربط ثلاث زوايا لمشهد تخيّلي. المسافات لا تمثّل الزمن أو الجغرافيا.')}</p>
+        <p>{text('Chaque image est un fragment. Les pointillés indiquent le chapitre. Les traits rouges relient les trois vues d’une scène fictive. Les distances ne mesurent ni le temps ni la géographie.','كل صورة مقطع. تجمع الخطوط المتقطعة مقاطع كل فصل. تربط الخطوط الحمراء ثلاث زوايا لمشهد تخيّلي. المسافات لا تمثّل الزمن أو الجغرافيا.')}</p>
         <p>{text('Ces 42 illustrations animées sont fictives. Leur nombre ne mesure pas l’ampleur des mobilisations.','هذه المقاطع الـ٤٢ رسوم متحركة تخيّلية. عددها لا يعكس حجم التحركات.')}</p>
       </>}
     </dialog>
