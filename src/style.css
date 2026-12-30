@@ -1,0 +1,105 @@
+* { box-sizing:border-box }
+:root {
+  color:#f3efe6;
+  --muted:#aca89f;
+  --line:#ffffff26;
+  --red:#ff6044;
+  --edge:clamp(20px,3.6vw,72px);
+  font:16px 'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif;
+  color-scheme:dark;
+}
+main { height:100dvh; position:relative; overflow:hidden; background:radial-gradient(ellipse at 65% 50%,#181410 0%,#0c0b0a 44%,#080808 80%) }
+button { color:inherit; font:inherit; background:none; border:none; padding:0; display:flex; align-items:center; justify-content:center; gap:9px; cursor:pointer }
+button:disabled { opacity:.35; cursor:default }
+button:hover:not(:disabled),button:focus-visible { color:var(--red) }
+button:focus-visible { outline:2px solid var(--red); outline-offset:3px }
+svg { width:18px; height:18px; stroke-width:1.6 }
+header,footer { position:absolute; z-index:2; inset-inline:var(--edge); display:flex; align-items:center; justify-content:space-between }
+header { height:92px; border-bottom:1px solid var(--line) }
+.brand { font-size:26px; font-weight:600; letter-spacing:-1px; gap:12px }
+.brand svg { width:44px; height:44px; color:var(--red); stroke-width:2.3 }
+.brand i { width:1px; height:22px; background:#ffffff55 }
+.brand b { font:600 26px 'IBM Plex Sans Arabic' }
+nav,.tools,footer div,.transport { display:flex; align-items:center; gap:24px }
+nav { position:absolute; left:50%; transform:translateX(-50%); gap:4px; border:1px solid var(--line); padding:4px; border-radius:40px; font-size:14px; color:var(--muted) }
+nav button { min-width:92px; height:34px; border-radius:30px }
+.active { background:#f1ede4; color:#111 }
+.tools svg { width:22px; height:22px }
+.scene { position:absolute; inset:6% 0 4% 16%; touch-action:none }
+[dir=rtl] .scene:not(.along) { inset-inline:16% 0 }
+.scene.along { inset-inline:0 }
+aside { position:absolute; inset-inline-start:var(--edge); top:48%; transform:translateY(-50%); pointer-events:none }
+small, output, .chapters bdi { font:12px 'IBM Plex Mono','IBM Plex Sans Arabic',monospace; color:var(--muted) }
+.eyebrow { color:var(--red); text-transform:uppercase; letter-spacing:.12em; display:flex; align-items:center; gap:10px }
+.eyebrow:before { content:''; background:currentColor; width:7px; height:7px; border-radius:100% }
+h1 { font-weight:400; font-size:clamp(40px,4.35vw,82px); margin:20px 0 12px; letter-spacing:-.055em; line-height:1.04 }
+[dir=rtl] :is(h1,small) { letter-spacing:0; line-height:1.3 }
+aside p { color:var(--muted); margin:0 }
+.chapters { margin-top:clamp(28px,7vh,100px); width:clamp(195px,17vw,310px); pointer-events:auto }
+.chapters button { text-align:start; border-top:1px solid var(--line); width:100%; height:clamp(58px,8.6vh,100px); gap:18px }
+.chapters button:last-child { border-bottom:1px solid var(--line) }
+.chapters small { color:var(--red) }
+.chapters bdi { display:block; margin-top:3px }
+.chapters svg { margin-inline-start:auto }
+.zoom { position:absolute; bottom:100px; inset-inline-end:var(--edge); display:grid; gap:6px }
+.zoom button,.transport button,.close { border-radius:40px; border:1px solid var(--line); background:#10100fea; width:40px; height:40px }
+output { position:absolute; left:56%; transform:translateX(-50%); bottom:86px; color:white; background:#161411; padding:9px 15px }
+footer { bottom:0; height:70px; border-top:1px solid var(--line); color:var(--muted); font-size:13px }
+footer span,dialog span { display:flex; align-items:center; gap:9px }
+footer small { font-size:11px }
+.focus { position:absolute; inset:115px var(--edge) 95px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; pointer-events:none }
+.focus button { pointer-events:auto }
+.back { position:absolute; inset-inline-start:0; font-size:14px }
+.focus h1 { font-size:clamp(26px,3vw,52px); margin-top:10px; text-align:center }
+.focus small { justify-content:center }
+.transport .play { width:auto; padding-inline:22px; background:var(--red); color:#0b0909; font-weight:600; height:46px }
+.transport .play:hover { background:white; color:black }
+.catalog { position:absolute; inset:94px var(--edge) 72px; overflow:auto }
+.catalog h1 { margin:35px 0 }
+.catalog button { width:100%; display:grid; grid-template-columns:5% 15% 20% 25% 25% auto; gap:0; text-align:start; border-top:1px solid var(--line); padding-block:12px }
+.catalog img { width:min(85%,116px) }
+dialog { background:#141310; color:inherit; padding:30px; border:1px solid var(--line); width:min(92vw,850px) }
+dialog::backdrop { background:#000d }
+dialog video { width:100%; max-height:60vh; background:black }
+dialog span, dialog p { margin:16px 0; color:var(--muted) }
+dialog h2 { margin:4px 0 24px; padding-inline-end:40px }
+.close { position:absolute; top:20px; inset-inline-end:20px }
+@media(max-width:1000px){
+  footer div span:last-child { display:none }
+  .scene:not(.along) { inset-inline:21% 0 }
+}
+@media(max-width:760px), (max-aspect-ratio: 1/1){
+  header { height:70px }
+  .brand { font-size:20px; gap:7px }
+  .brand svg { width:32px }
+  .brand b { font-size:21px }
+  .tools { gap:12px }
+  nav { left:auto; transform:none; inset-inline-end:0; top:90px }
+  nav button { min-width:55px; height:30px; font-size:13px }
+  nav svg,footer div,.chapters svg { display:none }
+  aside { inset:91px var(--edge) 64px; transform:none }
+  h1 { font-size:32px; margin:10px 0 }
+  aside p { font-size:13px }
+  .eyebrow { font-size:10px }
+  .scene:not(.along),[dir=rtl] .scene:not(.along),.scene.along { inset:22% -7% 19% }
+  .chapters { position:absolute; bottom:0; width:100%; display:flex; border-top:1px solid var(--line) }
+  .chapters button,.chapters button:last-child { border:none; flex-direction:column; align-items:flex-start; font-size:14px; gap:4px; height:76px }
+  .chapters bdi { font-size:11px }
+  .zoom { bottom:155px; display:flex }
+  .zoom button { width:34px; height:34px }
+  .focus { inset:92px var(--edge) 100px }
+  .focus div:first-of-type { margin-top:80px }
+  .focus + .zoom { bottom:175px }
+  footer { height:52px }
+  .catalog { top:152px; bottom:55px }
+  .catalog button { font-size:12px; grid-template-columns:8% 18% 21% 27% 26% }
+  .catalog svg { display:none }
+  output { display:none }
+}
+@media(max-height:650px) {
+  header { height:58px }
+  footer { height:40px }
+  .focus { top:72px; bottom:48px }
+  .chapters { margin-top:14px }
+  h1 { font-size:28px }
+}

@@ -1,0 +1,170 @@
+import { useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { ArrowLeft, ArrowRight, ArrowUpRight, CircleHelp, Grab, List, Minus, Mouse, MoveHorizontal, Orbit, Play, Plus, Scan, X } from 'lucide-react'
+import Thread, {records} from './Thread'
+import chapters from './chapters.json'
+import '@fontsource/ibm-plex-sans/latin-400.css'
+import '@fontsource/ibm-plex-sans/latin-600.css'
+import '@fontsource/ibm-plex-mono/latin-400.css'
+import '@fontsource/ibm-plex-sans-arabic/arabic-400.css'
+import '@fontsource/ibm-plex-sans-arabic/arabic-600.css'
+import './style.css'
+
+const num = (n:number) => String(n).padStart(2,'0')
+const motion = matchMedia('(prefers-reduced-motion: reduce)')
+function App() {
+  const [ar,setAr] = useState(false)
+  const text = (fr:string, arabic:string) => ar ? arabic : fr
+  const lang = ar ? 'ar' : 'fr'
+  const [index,setIndex] = useState(false)
+  const [selected,setSelected] = useState<number|null>(null)
+  const [hovered,hover] = useState<number|null>(null)
+  const [mode,setMode] = useState<'help'|'video'|null>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const times = useRef(new Map<number,number>())
+  const [rotation,rotate] = useState(0)
+  const [tilt,setTilt] = useState(0)
+  const [zoom,setZoom] = useState(1)
+  const [reduced,setReduced] = useState(motion.matches)
+  const drag = useRef<{x:number,y:number,rotation:number,tilt:number}|null>(null)
+  const record = selected === null ? null : records[selected]
+  const preview = hovered === null ? null : records[hovered]
+  const view = (i:number) => [
+    text('Depuis la rue','من الشارع'),text('À la fenêtre','من النافذة'),text('Sur le toit','من السطح')
+  ][i % 3]
+  function select(i:number|null) {
+    setIndex(false)
+    setSelected(i)
+    hover(null)
+    setZoom(1)
+  }
+  function reset() {
+    select(null)
+    rotate(0)
+    setTilt(0)
+  }
+  function step(delta:number) {
+    if(selected !== null && records[selected+delta]) select(selected+delta)
+  }
+  function scale(delta:number) {
+    setZoom(z => Math.max(.7,Math.min(record ? 1.45 : 2,z+delta)))
+  }
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.documentElement.dir = ar ? 'rtl' : 'ltr'
+  },[ar,lang])
+  useEffect(() => {
+    const update = () => setReduced(motion.matches)
+    motion.addEventListener('change',update)
+    return () => motion.removeEventListener('change',update)
+  },[])
+  useEffect(() => {
+    if(mode) dialog.current?.showModal()
+  },[mode])
+  useEffect(() => {
+    function keyboard(e:KeyboardEvent) {
+      if(mode) return
+      if(e.key === 'Escape') index ? setIndex(false) : select(null)
+      if(index) return
+      if(e.key === 'ArrowLeft') step(-1)
+      if(e.key === 'ArrowRight') step(1)
+    }
+    window.addEventListener('keydown',keyboard)
+    return () => window.removeEventListener('keydown',keyboard)
+  })
+  const overview = text('Vue d’ensemble','نظرة عامة')
+  const help = text('Guide de navigation','دليل التصفح')
+  const demo = text('Images de synthèse · Démonstration','صور اصطناعية · عرض تجريبي')
+  const hints = <>
+    <span><Grab/> {text('Glisser pour tourner','اسحب للتدوير')}</span>
+    <span><Mouse/> {text('Défiler pour zoomer','مرّر للتقريب')}</span>
+    <span><MoveHorizontal/> {text('Flèches pour parcourir','الأسهم للتنقل')}</span>
+  </>
+  return <main>
+    <header>
+      <button className="brand" onClick={reset} aria-label={overview} dir="ltr">
+        <svg viewBox="0 0 52 46" fill="none" stroke="currentColor" strokeWidth="2.2">
+          {[0,1,2,3].map(i=><ellipse key={i} cx="26" cy={13+i*7} rx="23" ry="8" transform="rotate(-17 26 23)"/>)}
+        </svg>
+        Dhakkir <i/> <b lang="ar">ذكِّر</b>
+      </button>
+      <nav>
+        <button className={!index?'active':''} onClick={reset}><Orbit/>{text('Fil','الخيط')}</button>
+        <button className={index?'active':''} onClick={()=>{setIndex(!index);hover(null)}}><List/>{text('Index','الفهرس')}</button>
+      </nav>
+      <div className="tools">
+        <button onClick={()=>setAr(!ar)}>{ar?'FR':'العربية'}</button>
+        <button aria-label={help} onClick={()=>setMode('help')}><CircleHelp/></button>
+      </div>
+    </header>
+    <section className={`scene ${record?'along':''}`} hidden={index} dir="ltr"
+      style={{cursor:preview?'pointer':'grab'}}
+      onWheel={e=>scale(-Math.sign(e.deltaY)*.08)}
+      onPointerDown={e=>{if(e.button===0) drag.current={x:e.clientX,y:e.clientY,rotation,tilt}}}
+      onPointerMove={e=>{
+        const d=drag.current
+        if(!d || !e.buttons || record) return
+        rotate(d.rotation+(e.clientX-d.x)*.008)
+        setTilt(Math.max(-.65,Math.min(.65,d.tilt+(e.clientY-d.y)*.004)))
+      }}
+      onPointerUp={e=>{
+        const d=drag.current
+        if(record && d && Math.abs(e.clientX-d.x)>45) step(e.clientX<d.x?1:-1)
+        drag.current=null
+      }} onPointerLeave={()=>{drag.current=null;hover(null)}}>
+      <Thread {...{selected,zoom,rotation,tilt,select,hover,reduced}}/>
+    </section>
+    {index ? <section className="catalog">
+      <h1>{text('Index des fragments','فهرس المقاطع')} <small>42</small></h1>
+      {records.map(({id,chapter,poster})=><button key={id} onClick={()=>select(id)}>
+        <small>{num(id+1)}</small><img src={poster} alt=""/><bdi>{chapter.date}</bdi>
+        <span>{chapter[lang]}</span><span>{view(id)}</span><ArrowUpRight/>
+      </button>)}
+    </section> : <>
+      {!record ? <aside>
+        <small className="eyebrow">{text('Archive audiovisuelle','أرشيف سمعي بصري')}</small>
+        <h1>{text('Tunisie','تونس')}<br/><bdi>2008–2011</bdi></h1>
+        <p>{text('42 fragments · 3 chapitres','٤٢ مقطعًا · ٣ فصول')}</p>
+        <div className="chapters">
+          {chapters.map((c,i)=><button key={c.start} onClick={()=>select(c.start)}>
+            <small>{num(i+1)}</small>
+            <span>{c[lang]}<bdi>{c.date}</bdi></span>
+            <ArrowUpRight/>
+          </button>)}
+        </div>
+      </aside> : <section className="focus">
+        <button className="back" onClick={()=>select(null)}><ArrowLeft/>{overview}</button>
+        <div aria-live="polite"><small className="eyebrow">{record.chapter[lang]} · <bdi>{record.chapter.date}</bdi></small>
+          <h1>{view(record.id)}</h1></div>
+        <div className="transport" dir="ltr">
+          <button aria-label={text('Précédent','السابق')} disabled={!record.id} onClick={()=>step(-1)}><ArrowLeft/></button>
+          <button className="play" onClick={()=>setMode('video')}><Play fill="currentColor"/>{text('Visionner','مشاهدة')} · {num(record.id+1)}/42</button>
+          <button aria-label={text('Suivant','التالي')} disabled={record.id===41} onClick={()=>step(1)}><ArrowRight/></button>
+        </div>
+      </section>}
+      <div className="zoom">
+        <button aria-label={text('Agrandir','تقريب')} onClick={()=>scale(.15)}><Plus/></button>
+        <button aria-label={text('Réduire','إبعاد')} onClick={()=>scale(-.15)}><Minus/></button>
+        <button aria-label={overview} onClick={reset}><Scan/></button>
+      </div>
+      {preview && !record && <output>{num(preview.id+1)} / {preview.chapter[lang]} · {view(preview.id)}</output>}
+    </>}
+    <footer><div>{hints}</div><small>{demo}</small></footer>
+    <dialog ref={dialog} onClose={()=>setMode(null)}>
+      <button className="close" aria-label={text('Fermer','إغلاق')} onClick={()=>dialog.current?.close()}><X/></button>
+      {mode==='video' && record ? <>
+        <h2>{record.chapter[lang]} · {view(record.id)}</h2>
+        <video controls playsInline autoPlay muted src={record.video} poster={record.poster}
+          onLoadedMetadata={e=>{e.currentTarget.currentTime=times.current.get(record.id)??0}}
+          onTimeUpdate={e=>times.current.set(record.id,e.currentTarget.ended?0:e.currentTarget.currentTime)}>
+        </video>
+        <p>DHK–{num(record.id+1)} · <bdi>{record.chapter.date}</bdi> · {demo} · {text('Sans son','صامت')}</p>
+      </> : mode==='help' && <>
+        <h2>{help}</h2>{hints}
+        <p>{text('Choisissez un chapitre ou une image. Parcourez le fil, puis sélectionnez Visionner. Échap revient à la vue précédente.','اختر فصلًا أو صورة، تنقّل على الخيط ثم اختر مشاهدة. اضغط Esc للعودة.')}</p>
+        <p>{text('Ces 42 illustrations animées sont fictives. Leur nombre ne mesure pas l’ampleur des mobilisations.','هذه المقاطع الـ٤٢ رسوم متحركة تخيّلية. عددها لا يعكس حجم التحركات.')}</p>
+      </>}
+    </dialog>
+  </main>
+}
+createRoot(document.getElementById('root')!).render(<App/>)
