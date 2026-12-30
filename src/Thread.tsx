@@ -1,14 +1,8 @@
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { BufferGeometry, Color, DoubleSide, Group, Line, LineBasicMaterial, LineSegments, MathUtils, SRGBColorSpace, TextureLoader, Vector3 } from 'three'
-import chapters from './chapters.json'
+import {chapters, records, perspectives} from './catalog'
 
-export const records = chapters.flatMap(chapter =>
-  Array.from({ length: chapter.count }, (_, j) => {
-    const id = chapter.start + j
-    return { id, chapter, poster: `/demo/${id}.jpg`, video: `/demo/${id}.mp4` }
-  })
-)
 const tau = 2 * Math.PI
 const boundaries = chapters.map(c => c.start - .5)
 const jump = boundaries[1]!
@@ -69,6 +63,7 @@ function Sculpture({selected, zoom, rotation, tilt, select, hover, reduced, lang
   useEffect(() => requestFrame(), [requestFrame, selected, rotation, tilt, zoom, reduced, lang])
   const approach = useRef(0)
   const active = selected === null ? null : point(selected)
+  const linked = perspectives.some(p => p.position === selected)
   const target = new Vector3()
   const white = new Color('white')
   const dim = new Color('#686462')
@@ -152,17 +147,18 @@ function Sculpture({selected, zoom, rotation, tilt, select, hover, reduced, lang
     {textures.map((texture, i) => {
       texture.colorSpace = SRGBColorSpace
       texture.anisotropy = 4
-      return <group key={i} rotation={[0,angle(i),.13]}>
+      const related = linked && perspectives.some(p => p.position === i)
+      return <group key={records[i]!.id} rotation={[0,angle(i),.13]}>
         <mesh onPointerOver={e => {e.stopPropagation(); hover(i)}}
           onPointerOut={() => hover(null)}
           onClick={e => {e.stopPropagation(); if(e.delta < 5) select(i)}}>
           <planeGeometry args={[1.26,.7875]}/>
           <meshBasicMaterial map={texture} side={DoubleSide} toneMapped={false}
-            color={selected !== null && Math.abs(i-selected)>2 ? dim : white}/>
+            color={selected !== null && (linked ? !related : Math.abs(i-selected)>2) ? dim : white}/>
         </mesh>
         <mesh position={[0,0,-.009]}>
           <planeGeometry args={[1.31,.844]}/>
-          <meshBasicMaterial color={selected === i ? '#ff5939' : '#322d29'}/>
+          <meshBasicMaterial color={selected === i ? '#ff5939' : related ? '#f2b59f' : '#322d29'}/>
         </mesh>
       </group>
     })}

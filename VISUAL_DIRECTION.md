@@ -1,6 +1,18 @@
 # Dhakkir / ذكِّر — The Memory Thread
 
-Design brief for the [playable 0.2 study](./README.md) and its next review.
+Design brief for the [playable 0.3 study](./README.md) and its next review.
+
+## 0.3 · One moment, three viewpoints
+
+The thread shows editorial order. The warm outlines on related frames and the
+link symbol in the index identify a different relationship: three illustrations
+staged as views of one fictional scene in Tunis. The bright coral outline marks
+the selected view. Proximity alone never creates a link.
+
+In the player, three stills sit together beneath the video. Choose street,
+window or rooftop without leaving the scene. Each clip remembers its own
+playhead and pause state for the session. This is a comparison of perspectives,
+not a claim that the three clips share a clock.
 
 **From a distance, see the movement. Along the thread, see different cameras.
 Up close, see what one person recorded and what others remember.**
@@ -104,14 +116,15 @@ before shrinking text. On narrow screens, put metadata below the image.
 
 ## Next review
 
-Run the same short exercise on 0.1 and the proposed revision with Zeineb.
+Run the exercise with Zeineb on the current prototype.
 Start without instructions. Note the first point of hesitation, not just
 whether someone completes the task.
 
 - [ ] Ask what “42” counts and what a gap means. The answer should distinguish
   synthetic fragments from events and missing footage from missing history.
-- [ ] Find 14 January, play 23, inspect 24, then return to 23. The current
-  chapter and fragment number should be identifiable without opening help.
+- [ ] Find 14 January, pause 23, switch to 25 and 24, then return to 23.
+  Check that it stays paused at the same time. Ask why 25 belongs to the
+  group but 26 does not. Can the visitor distinguish staging from evidence?
 - [ ] From a rotated, zoomed overview, open a frame and step back. Repeat
   from a scrolled index. Check camera position, scroll and keyboard focus.
 - [ ] Repeat in French and Arabic at 390 × 844 and 1440 × 900. Check dates,

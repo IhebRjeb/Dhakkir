@@ -75,6 +75,30 @@ dialog video { width:100%; max-height:60vh; background:black }
 dialog span, dialog p { margin:16px 0; color:var(--muted) }
 dialog h2 { margin:4px 0 24px; padding-inline-end:40px }
 .close { position:absolute; top:20px; inset-inline-end:20px }
+.connection,.comparison h3 { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:400 }
+.connection { justify-content:center; color:#f2b59f; text-shadow:0 1px 4px black }
+.catalog svg.linked { display:inline-block; margin-inline-start:6px; color:var(--red); vertical-align:middle }
+.source { margin:10px 0 0; font-size:13px }
+dialog:has(.comparison) video { max-height:clamp(150px,100dvh - 365px,490px); aspect-ratio:8/5; display:block }
+.comparison { margin-top:18px; border-top:1px solid var(--line) }
+.comparison h3 { margin:14px 0 }
+.comparison svg { color:var(--red) }
+.comparison div { display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.comparison button { border:1px solid var(--line); padding:6px; justify-content:start; text-align:start }
+.comparison img { width:40%; aspect-ratio:8/5 }
+.comparison span { display:block; margin:0; color:inherit; font-size:14px }
+.comparison small { display:block; margin-bottom:4px }
+.comparison [aria-pressed=true] { border-color:var(--red); background:#ff604410 }
+.comparison [aria-pressed=true] small { color:var(--red) }
+@media(max-width:760px){
+  dialog { padding:18px }
+  dialog h2 { font-size:18px; margin-bottom:16px }
+  .close { top:12px; inset-inline-end:12px; width:34px; height:34px }
+  .comparison div { gap:6px }
+  .comparison button { flex-direction:column; align-items:stretch; padding:4px; gap:6px }
+  .comparison img { width:100% }
+  .comparison span,.source,.connection { font-size:12px }
+}
 @media(max-width:1000px){
   footer div span:last-child { display:none }
   .scene:not(.along) { inset-inline:21% 0 }

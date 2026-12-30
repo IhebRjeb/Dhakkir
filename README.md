@@ -4,7 +4,7 @@
 The aim is to let people explore recordings, connect different viewpoints and
 contribute what they remember without erasing earlier accounts.
 
-## Prototype 0.2 · The Memory Thread
+## Prototype 0.3 · Connecting perspectives
 
 **This is a study of how to navigate an archive, not a collection of historical
 footage.** The [42 motion studies](./public/demo/) are silent, six-second camera
@@ -12,9 +12,11 @@ moves over synthetic illustrations. Dates and viewpoints are staging labels.
 The prototype accepts no contributions and publishes no research PDFs.
 
 **Try one journey:** choose **Tunis · 14.01.2011** to reach fragment 23.
-Select **Visionner**, close the player, then move to fragment 24. Open **Index**
-to see where both sit in the collection. They are neighbors in the demo, not
-verified recordings of the same moment.
+Select **Visionner**, pause at two seconds, then choose the street (DHK–25)
+or rooftop (DHK–24) thumbnail. Return to the window (DHK–23): it stays paused
+where you left it. These three existing illustrations are grouped as a fictional
+scene, not synchronized or verified recordings. The link symbol in **Index**
+identifies the set. Closing the player leaves the last viewpoint selected.
 
 Choose a chapter, click a still or open **Index**. Drag to orbit, scroll to
 zoom, use left/right arrows to move between fragments, and select **Visionner**
@@ -36,6 +38,8 @@ npm run dev
 `npm run build` checks TypeScript and builds the static site in `dist/`.
 Run `npm run preview` after building to check that output locally.
 For Vercel, use the Vite preset and repository root.
+Run `node --experimental-strip-types --test tests/catalog.test.mjs` to check
+catalog reordering and invalid links.
 
 **[Visual direction: The Memory Thread](./VISUAL_DIRECTION.md)** — atlas study,
 camera storyboard, interaction controls and first prototype review criteria.
@@ -80,9 +84,10 @@ Keep Tunis as the first detailed focus without presenting it as all of Tunisia.
 
 ## How the prototype works
 
-- [Chapter fixtures](./src/chapters.json) define three ordered ranges: 8 + 14
-  + 20. Each zero-based asset number pairs a JPEG with an MP4; the interface
-  counts from 01. The ranges are editorial, not a measure of elapsed time.
+- [Chapter fixtures](./src/chapters.json) list stable numeric IDs in display
+  order. [The catalog](./src/catalog.ts) maps DHK–23 to asset 22 (JPEG and
+  MP4) regardless of position. The comparison references existing records;
+  it does not add to the 8 + 14 + 20 unique fragments.
 - [The scene](./src/Thread.tsx) uses React Three Fiber and Three.js. Position
   comes from list order, not geographic information or verified event links.
 - [The interface](./src/main.tsx) shares selection between the helix, index
@@ -94,8 +99,8 @@ Keep Tunis as the first detailed focus without presenting it as all of Tunisia.
 | Milestone | Work | Ready when… |
 | --- | --- | --- |
 | **0.1 · Baseline** | Helix, chapter navigation, index, silent playback, French and Arabic | Reach all 42 studies from the index and play a chosen fragment. |
-| **0.2 · Ready for review** | Anchored dates, folded thread, neighboring frames and restored navigation. [Design and review checklist](./VISUAL_DIRECTION.md#next-review) | A visitor can find 14 January, inspect two fragments and retrace the journey in either language without dragging. |
-| **0.3 · Compare** | Give records stable IDs independent of order. Stage one explicitly linked street/window/rooftop set. | A visitor can tell why the three are linked, switch perspectives and resume the first clip. Reordering the catalog preserves links and unique counts. |
+| **0.2 · Orientation** | Anchored dates, folded thread, neighboring frames and restored navigation. | A visitor can find 14 January, inspect two fragments and retrace the journey in either language without dragging. |
+| **0.3 · Ready for review** | Stable IDs and one linked street/window/rooftop set. [Review checklist](./VISUAL_DIRECTION.md#next-review) | A visitor can tell why the three are linked, switch perspectives and resume the first clip. Reordering the catalog preserves links and unique counts. |
 | **0.4 · Contribute locally** | Timecoded suggestions, simulated review and revision history separate from fixtures | Pending and rejected edits leave the record intact. Accepted edits and history survive reload. |
 | **Installation trial** | Export a versioned snapshot with IDs, coordinates, units and reviewed links. Test gestures and projection. | A participant can find the same record on both surfaces without being recorded. |
 | **Community pilot** | Agree on rights, review roles, storage and preservation before publishing real material. | Partners can demonstrate a correction, a withdrawal and a restore. |

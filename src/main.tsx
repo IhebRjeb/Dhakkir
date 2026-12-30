@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowRight, ArrowUpRight, CircleHelp, Grab, List, Minus, Mouse, MoveHorizontal, Orbit, Play, Plus, Scan, X } from 'lucide-react'
-import Thread, {records} from './Thread'
-import chapters from './chapters.json'
+import { ArrowLeft, ArrowRight, ArrowUpRight, CircleHelp, Grab, Link2, List, Minus, Mouse, MoveHorizontal, Orbit, Play, Plus, Scan, X } from 'lucide-react'
+import Thread from './Thread'
+import {chapters,records,perspectives} from './catalog'
 import '@fontsource/ibm-plex-sans/latin-400.css'
 import '@fontsource/ibm-plex-sans/latin-600.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
@@ -21,7 +21,8 @@ function App() {
   const [hovered,hover] = useState<number|null>(null)
   const [mode,setMode] = useState<'help'|'video'|null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
-  const times = useRef(new Map<number,number>())
+  const times = useRef(new Map<number,{time:number,paused:boolean}>())
+  const player = useRef<HTMLVideoElement>(null)
   const [rotation,rotate] = useState(0)
   const [tilt,setTilt] = useState(0)
   const [overviewZoom,setOverviewZoom] = useState(1)
@@ -38,9 +39,17 @@ function App() {
   const record = selected === null ? null : records[selected]
   const inspecting = selected !== null && !index
   const preview = hovered === null ? null : records[hovered]
-  const view = (i:number) => [
-    text('Depuis la rue','من الشارع'),text('À la fenêtre','من النافذة'),text('Sur le toit','من السطح')
-  ][i % 3]
+  const linked = record && perspectives.includes(record)
+  const comparisonLabel = text('Trois regards sur une même scène fictive','ثلاث زوايا لمشهد تخيّلي واحد')
+  function rememberPlayback() {
+    const video = player.current
+    if(record && video && video.readyState >= 1) {
+      times.current.set(record.id, {
+        time:video.ended ? 0 : video.currentTime,
+        paused:video.paused && !video.ended
+      })
+    }
+  }
   function select(i:number, button?:HTMLButtonElement) {
     if(index || selected===null) {
       origin.current = button ?? null
@@ -150,10 +159,12 @@ function App() {
       <Thread {...{selected,rotation,tilt,select,hover,reduced}} lang={lang} zoom={record ? detailZoom : overviewZoom}/>
     </section>
     <section className="catalog" hidden={!index} ref={catalog}>
-      <h1>{text('Index des fragments','فهرس المقاطع')} <small>42</small></h1>
-      {records.map(({id,chapter,poster})=><button key={id} onClick={e=>select(id,e.currentTarget)}>
-        <small>{num(id+1)}</small><img src={poster} alt=""/><bdi>{chapter.date}</bdi>
-        <span>{chapter[lang]}</span><span>{view(id)}</span><ArrowUpRight/>
+      <h1>{text('Index des fragments','فهرس المقاطع')} <small>{records.length}</small></h1>
+      {records.map(item=><button key={item.id} onClick={e=>select(item.position,e.currentTarget)}>
+        <small>{num(item.id)}</small><img src={item.poster} alt=""/><bdi>{item.chapter.date}</bdi>
+        <span>{item.chapter[lang]}</span><span>{item.label[lang]}
+          {perspectives.includes(item) && <Link2 className="linked" aria-label={comparisonLabel}/>}
+        </span><ArrowUpRight/>
       </button>)}
     </section>
       <aside hidden={index || !!record}>
@@ -172,11 +183,13 @@ function App() {
       {record && <section className="focus">
         <button className="back" onClick={back}><ArrowLeft/>{fromIndex.current ? text('Index','الفهرس') : overview}</button>
         <div aria-live="polite"><small className="eyebrow">{record.chapter[lang]} · <bdi>{record.chapter.date}</bdi></small>
-          <h1>{view(record.id)}</h1></div>
+          <h1>{record.label[lang]}</h1>
+          {linked && <span className="connection"><Link2/>{comparisonLabel}</span>}
+        </div>
         <div className="transport" dir="ltr">
-          <button aria-label={text('Précédent','السابق')} disabled={!record.id} onClick={()=>step(-1)}><ArrowLeft/></button>
-          <button className="play" ref={play} onClick={()=>setMode('video')}><Play fill="currentColor"/>{text('Visionner','مشاهدة')} · {num(record.id+1)}/42</button>
-          <button aria-label={text('Suivant','التالي')} disabled={record.id===41} onClick={()=>step(1)}><ArrowRight/></button>
+          <button aria-label={text('Précédent','السابق')} disabled={!record.position} onClick={()=>step(-1)}><ArrowLeft/></button>
+          <button className="play" ref={play} onClick={()=>setMode('video')}><Play fill="currentColor"/>{text('Visionner','مشاهدة')} · {num(record.id)}/{records.length}</button>
+          <button aria-label={text('Suivant','التالي')} disabled={record.position===records.length-1} onClick={()=>step(1)}><ArrowRight/></button>
         </div>
       </section>}
       <div className="zoom">
@@ -184,20 +197,34 @@ function App() {
         <button aria-label={text('Réduire','إبعاد')} onClick={()=>scale(-.15)}><Minus/></button>
         <button aria-label={text('Réinitialiser la vue','إعادة ضبط العرض')} onClick={reset}><Scan/></button>
       </div>
-      {preview && !record && <output>{num(preview.id+1)} / {preview.chapter[lang]} · {view(preview.id)}</output>}
+      {preview && !record && <output>{num(preview.id)} / {preview.chapter[lang]} · {preview.label[lang]}</output>}
     </>}
     <footer><div>{hints}</div><small>{demo}</small></footer>
-    <dialog ref={dialog} onClose={()=>setMode(null)}>
+    <dialog ref={dialog} aria-labelledby="dialog-title" onClose={()=>{rememberPlayback();setMode(null)}}>
       <button className="close" aria-label={text('Fermer','إغلاق')} onClick={()=>dialog.current?.close()}><X/></button>
       {mode==='video' && record ? <>
-        <h2>{record.chapter[lang]} · {view(record.id)}</h2>
-        <video controls playsInline autoPlay muted src={record.video} poster={record.poster}
-          onLoadedMetadata={e=>{e.currentTarget.currentTime=times.current.get(record.id)??0}}
-          onTimeUpdate={e=>times.current.set(record.id,e.currentTarget.ended?0:e.currentTarget.currentTime)}>
-        </video>
-        <p>DHK–{num(record.id+1)} · <bdi>{record.chapter.date}</bdi> · {demo} · {text('Sans son','صامت')}</p>
+        <h2 id="dialog-title" aria-live="polite">{record.chapter[lang]} · {record.label[lang]}</h2>
+        <video key={record.id} ref={player} controls playsInline muted
+          autoPlay={!times.current.get(record.id)?.paused}
+          src={record.video} poster={record.poster}
+          onLoadedMetadata={e=>{e.currentTarget.currentTime=times.current.get(record.id)?.time??0}}/>
+        <p className="source"><bdi>DHK–{num(record.id)}</bdi> · <bdi>{record.chapter.date}</bdi> · {demo} · {text('Sans son','صامت')}</p>
+        {linked && <section className="comparison" aria-label={comparisonLabel}>
+          <h3><Link2/>{comparisonLabel}</h3>
+          <div>
+            {perspectives.map(item=><button key={item.id} aria-pressed={record===item}
+              onClick={()=>{
+                if(item===record) return
+                rememberPlayback()
+                select(item.position)
+              }}>
+              <img src={item.poster} alt=""/>
+              <span><small>DHK–{num(item.id)}</small>{item.label[lang]}</span>
+            </button>)}
+          </div>
+        </section>}
       </> : mode==='help' && <>
-        <h2>{help}</h2>{hints}
+        <h2 id="dialog-title">{help}</h2>{hints}
         <p>{text('Choisissez un chapitre ou une image. Parcourez le fil, puis sélectionnez Visionner. Échap revient à la vue précédente.','اختر فصلًا أو صورة، تنقّل على الخيط ثم اختر مشاهدة. اضغط Esc للعودة.')}</p>
         <p>{text('Ces 42 illustrations animées sont fictives. Leur nombre ne mesure pas l’ampleur des mobilisations.','هذه المقاطع الـ٤٢ رسوم متحركة تخيّلية. عددها لا يعكس حجم التحركات.')}</p>
       </>}
